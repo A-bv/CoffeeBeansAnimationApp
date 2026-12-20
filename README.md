@@ -37,7 +37,8 @@ A SwiftUI portfolio of small, self-contained animation showcases built around a 
 ## Requirements
 
 - Xcode 16 or later
-- iOS 18.1+ deployment target (builds in the Swift 5 language mode)
+- iOS 18.1+ deployment target, iPhone and iPad (builds in the Swift 5 language mode)
+- No third-party dependencies
 
 ## Build & run
 
@@ -47,49 +48,78 @@ cd CoffeeBeansAnimationApp
 open CoffeeBeansAnimationApp.xcodeproj
 ```
 
-Pick an iOS simulator (e.g. iPhone 17 Pro) and press **⌘R** to run. From the command line:
+Pick any iOS simulator and press **⌘R** to run. From the command line:
 
 ```sh
 xcodebuild \
   -project CoffeeBeansAnimationApp.xcodeproj \
   -scheme CoffeeBeansAnimationApp \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+  -destination 'generic/platform=iOS Simulator' \
   build
 ```
 
-## Layout
+## Architecture
+
+```mermaid
+flowchart LR
+    App["CoffeeApp<br/>@main"] --> Gallery["AnimationGalleryView"]
+    Gallery -- "ForEach(allCases)" --> Registry["AnimationDemo<br/>enum registry"]
+    Registry -- "destination" --> Demos["Demo views"]
+    Demos --> Shared["Shared/<br/>CoffeeArtBackgroundView"]
+```
+
+The app opens on `AnimationGalleryView`, which lists every case of the
+`AnimationDemo` enum. Each case carries its title, subtitle, icon and
+destination view, so the enum is the only place that lists the demos. Every
+demo keeps its own `@State`. The demos share no data, and the only shared
+view is the animated background.
 
 ```
 CoffeeBeansAnimationApp/
-├── CoffeeApp.swift                 # @main entry → AnimationGalleryView
+├── CoffeeApp.swift              # @main entry point → AnimationGalleryView
 ├── Gallery/
-│   ├── AnimationGalleryView.swift  # Scrollable list of showcases (NavigationStack)
-│   └── AnimationDemo.swift         # Enum model: one case per showcase
-├── CoffeeBeansAnimationView.swift  # "Floating Beans" demo
-├── CoffeeHomeView.swift            # "Reveal Cup" demo
-└── Home/
-    ├── MainView.swift              # "Coffee Shop" demo (background + choices)
-    ├── CoffeeArtBackgroundView.swift
-    ├── CoffeeChoiceView.swift
-    ├── CoffeeBeanOption.swift
-    ├── DoughnutView.swift
-    └── LShape.swift                # Custom L-shaped card backdrop
+│   ├── AnimationDemo.swift      # Demo registry (one case per demo)
+│   └── AnimationGalleryView.swift
+├── Demos/
+│   ├── CoffeeShop/              # MainView, CoffeeChoiceView, CoffeeBeanOption, LShape
+│   ├── FloatingBeans/           # CoffeeBeansAnimationView
+│   ├── RisingSteam/             # CoffeeSteamView
+│   ├── RevealCup/               # CoffeeHomeView
+│   └── DoughnutCard/            # DoughnutView, AnimatedDoughnut, DoughnutShape
+├── Shared/
+│   └── CoffeeArtBackgroundView.swift  # Used by Coffee Shop, Floating Beans, Coffee Art
+└── Assets.xcassets
+docs/
+├── ARCHITECTURE.md              # Full architecture notes
+└── previews/                    # README GIFs and their generator
 ```
+
+**[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** has the details: the
+composition of each demo, the state and animation pattern each one uses, the
+design decisions, known limitations and the test status.
 
 ## Adding a new animation
 
-The gallery is driven by the `AnimationDemo` enum, so adding a showcase is two steps:
+The gallery is driven by the `AnimationDemo` enum, so adding a demo takes
+three steps:
 
-1. Add a `case` to `AnimationDemo` (and a `subtitle` + SF Symbol `symbol`).
-2. Return your view from the `destination` switch.
+1. Create `Demos/<DemoName>/<YourView>.swift`.
+2. Add a `case` to `AnimationDemo`, with a `subtitle` and an SF Symbol `symbol`.
+3. Return your view from the `destination` switch.
 
-`AnimationGalleryView` renders every case automatically via `CaseIterable` — no list editing required.
+`AnimationGalleryView` shows every case through `CaseIterable`, so the list
+needs no editing. The switches are exhaustive, so the compiler flags a new
+case that is missing a subtitle, a symbol or a destination. The project uses
+file-system synchronized folders, so new files need no `project.pbxproj`
+edit.
 
 ## Conventions
 
 - Positions in the animated views are stored as **fractions (0...1)** of the
-  container and resolved through `GeometryReader`, so demos are
-  resolution-independent and behave correctly on iPad / multi-window (no
-  `UIScreen.main`).
-- Randomized layouts are generated **once** into a model array, never inline in
-  `body`, to keep the scene stable across re-renders.
+  container and resolved through `GeometryReader`. Demos are therefore
+  resolution-independent and behave correctly on iPad and in multi-window
+  (no `UIScreen.main`).
+- Randomized layouts are generated **once** into a model array, never inline
+  in `body`, so the scene stays stable across re-renders.
+- One folder per demo under `Demos/`. A view used by more than one demo goes
+  in `Shared/`.

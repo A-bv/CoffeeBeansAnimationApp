@@ -27,3 +27,6 @@ Pods/
 
 ## Carthage (if ever used)
 Carthage/Build/
+
+# Node (README preview generator)
+node_modules/
