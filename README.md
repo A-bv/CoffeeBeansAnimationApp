@@ -28,11 +28,11 @@ A SwiftUI portfolio of small, self-contained animation showcases built around a 
 | Demo | What it shows |
 |------|---------------|
 | **Coffee Shop** | Animated storefront: pulsing gradient backdrop with glass (`.ultraThinMaterial`) product cards over a custom `LShape`. |
-| **Floating Beans** | 50 beans drifting across the screen. Tap to scatter them off-screen with a fade, then a fresh batch spawns in. |
+| **Floating Beans** | 50 beans at random positions, still until you tap. A tap scatters them with a fade, then a fresh batch spawns in. |
 | **Coffee Art Background** | A looping linear-gradient drift with blurred, gently pulsing coffee-toned circles. |
 | **Rising Steam** | Wisps of steam rise from a cup, swaying and fading out as they climb. |
 | **Reveal Cup** | Button-triggered scale transition revealing a coffee cup. |
-| **Doughnut Card** | A chocolate-glazed doughnut with sprinkles that slowly spins and bobs, on top of a product card. |
+| **Doughnut Card** | A chocolate-glazed doughnut with sprinkles that slowly spins and bobs, above a product card that shows a smaller copy of it. |
 
 ## Requirements
 
@@ -65,38 +65,25 @@ flowchart LR
     App["CoffeeApp<br/>@main"] --> Gallery["AnimationGalleryView"]
     Gallery -- "ForEach(allCases)" --> Registry["AnimationDemo<br/>enum registry"]
     Registry -- "destination" --> Demos["Demo views"]
-    Demos --> Shared["Shared/<br/>CoffeeArtBackgroundView"]
+    Demos -- "3 of 6 demos" --> Shared["Shared/<br/>CoffeeArtBackgroundView"]
 ```
 
 The app opens on `AnimationGalleryView`, which lists every case of the
 `AnimationDemo` enum. Each case carries its title, subtitle, icon and
-destination view, so the enum is the only place that lists the demos. Every
-demo keeps its own `@State`. The demos share no data, and the only shared
-view is the animated background.
+destination view, so the enum is the only place that lists the demos.
 
-```
-CoffeeBeansAnimationApp/
-├── CoffeeApp.swift              # @main entry point → AnimationGalleryView
-├── Gallery/
-│   ├── AnimationDemo.swift      # Demo registry (one case per demo)
-│   └── AnimationGalleryView.swift
-├── Demos/
-│   ├── CoffeeShop/              # MainView, CoffeeChoiceView, CoffeeBeanOption, LShape
-│   ├── FloatingBeans/           # CoffeeBeansAnimationView
-│   ├── RisingSteam/             # CoffeeSteamView
-│   ├── RevealCup/               # CoffeeHomeView
-│   └── DoughnutCard/            # DoughnutView, AnimatedDoughnut, DoughnutShape
-├── Shared/
-│   └── CoffeeArtBackgroundView.swift  # Used by Coffee Shop, Floating Beans, Coffee Art
-└── Assets.xcassets
-docs/
-├── ARCHITECTURE.md              # Full architecture notes
-└── previews/                    # README GIFs and their generator
-```
+State is a local `@State` inside the view that animates. Three of the six
+demos (Coffee Shop, Floating Beans, Coffee Art Background) show the shared
+animated background, which holds its own state. The Coffee Shop cards hold
+none. No data passes between demos.
+
+There is no networking, no persistence and no third-party package. The test
+targets contain only the Xcode templates, and there is no CI.
 
 **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** has the details: the
-composition of each demo, the state and animation pattern each one uses, the
-design decisions, known limitations and the test status.
+source layout, the composition of each demo, the state and animation
+pattern each one uses, the design decisions, known limitations and the test
+status.
 
 ## Adding a new animation
 
@@ -115,11 +102,11 @@ edit.
 
 ## Conventions
 
-- Positions in the animated views are stored as **fractions (0...1)** of the
-  container and resolved through `GeometryReader`. Demos are therefore
-  resolution-independent and behave correctly on iPad and in multi-window
-  (no `UIScreen.main`).
-- Randomized layouts are generated **once** into a model array, never inline
-  in `body`, so the scene stays stable across re-renders.
+- The positions of the beans and of the background circles are stored as
+  **fractions (0...1)** of the container and resolved through
+  `GeometryReader`, so they follow the container size (no `UIScreen.main`).
+  Element sizes and the steam and doughnut offsets are fixed point values.
+- Randomized layouts are built **outside `body`** into a `@State` array, so
+  a re-render does not re-roll them.
 - One folder per demo under `Demos/`. A view used by more than one demo goes
   in `Shared/`.

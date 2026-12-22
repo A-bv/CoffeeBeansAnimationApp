@@ -56,9 +56,9 @@ Options (environment variables):
 
 ## How it works
 
-- **Deterministic.** The app re-rolls its random layouts on every launch.
-  `render.html` uses a seeded random generator instead, so the same
-  command always produces the same GIF.
+- **Deterministic.** The app re-rolls a demo's random layout each time the
+  demo is opened. `render.html` uses a seeded random generator instead, so
+  the same command produces the same layout.
 - **Seamless loops.** Each demo starts mid-animation (offset `T0`), and the
   last `C` seconds of the loop are cross-faded into its first frames, so
   the GIF has no visible jump when it restarts. Reveal Cup needs no

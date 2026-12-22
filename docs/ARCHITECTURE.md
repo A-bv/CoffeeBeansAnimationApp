@@ -1,6 +1,6 @@
 # Architecture
 
-Coffee Animations is a single-target SwiftUI app with no third-party
+Coffee Animations is a SwiftUI app with one app target, no third-party
 dependencies, no networking and no persistence. It is a gallery of
 independent animation demos. This document explains how the pieces fit
 together, the patterns each demo uses, and the trade-offs that were made.
@@ -21,7 +21,7 @@ flowchart LR
     App["CoffeeApp<br/>@main"] --> Gallery["AnimationGalleryView<br/>NavigationStack + list"]
     Gallery -- "ForEach(allCases)" --> Registry["AnimationDemo<br/>enum registry"]
     Registry -- "destination" --> Demos["Demo views<br/>(one per case)"]
-    Demos --> Shared["Shared components<br/>CoffeeArtBackgroundView"]
+    Demos -- "3 of 6 demos" --> Shared["Shared components<br/>CoffeeArtBackgroundView"]
 ```
 
 1. `CoffeeApp` opens one `WindowGroup` that shows `AnimationGalleryView`.
@@ -30,7 +30,8 @@ flowchart LR
 3. Tapping a card pushes the view that `AnimationDemo.destination` returns
    for that case.
 
-Each demo owns its state. Demos do not share or exchange data.
+State is a local `@State` inside the view that animates, including the
+shared background. No data passes between demos.
 
 ## Source layout
 
@@ -129,21 +130,21 @@ flowchart LR
 ```
 
 Three of the six demos use `CoffeeArtBackgroundView`. Each push creates a new
-instance with its own random circles, so two demos never share a layout.
+instance, which builds its own random circles.
 
 ## State and animation patterns
 
-All state is local `@State`. The app has no view models, environment
-objects or bindings between views.
+Five views hold `@State`, listed below; each property is `private`.
+The app has no view model, no environment object and no `@Binding`.
 
 | View | State | Animation technique |
 |---|---|---|
-| `CoffeeArtBackgroundView` | `circles` (30, built once), `animate`, gradient start/end points | `animate` and the gradient points are flipped in `onAppear`. Each circle has its own `.animation(.easeInOut(duration:).repeatForever(autoreverses: true).delay(_:), value: animate)`, so the circles pulse out of phase. The gradient drifts with `.linear(duration: 30).repeatForever(autoreverses: true)`. |
-| `CoffeeBeansAnimationView` | `beans` (50, built once) | A tap changes every bean's position and opacity. Each bean's own `.animation(.easeInOut(duration: bean.speed), value:)` animates the change, so the beans finish at different times. `DispatchQueue.main.asyncAfter(1.5 s)` then replaces the array with a new batch. |
+| `CoffeeArtBackgroundView` | `circles` (30, built once), `animate`, gradient start/end points | `animate` and the gradient points are flipped in `onAppear`. Each circle has its own `.animation(.easeInOut(duration:).repeatForever(autoreverses: true).delay(_:), value: animate)`, so the circles pulse out of phase. `scaleEffect` comes after `position`, so the pulse also moves each circle towards or away from the screen center (see [Known limitations](#known-limitations)). The gradient drifts with `.linear(duration: 30).repeatForever(autoreverses: true)`. |
+| `CoffeeBeansAnimationView` | `beans` (50, rebuilt after each tap) | The beans do not move until a tap. A tap changes every bean's position and opacity. Each bean's own `.animation(.easeInOut(duration: bean.speed), value:)` animates the change over 0.5 to 2.0 s. `DispatchQueue.main.asyncAfter`, 1.5 s later, replaces the array with a new batch, which cuts short the beans slower than 1.5 s. |
 | `CoffeeSteamView` | `wisps` (7, built once), `animate` | `animate` is set in `onAppear`. Each wisp uses `.easeOut(duration:).repeatForever(autoreverses: false)` with a delay of `index × 0.35 s`, so the wisps rise one after another and restart from the cup. |
 | `CoffeeHomeView` | `showCoffee` | `withAnimation { showCoffee.toggle() }` inserts or removes the cup, which uses `.transition(.scale)`. |
-| `AnimatedDoughnut` | `sprinkles` (14, built once), `spin`, `bob` | Two `withAnimation` calls in `onAppear`: a 14 s linear spin and a 2.2 s ease-in-out bob that reverses. `DoughnutShape` draws the ring with an even-odd fill. |
-| `CoffeeBeanOption` / `LShape` | none | Static layout. The motion comes from the background behind it. Cards use `.ultraThinMaterial` at 30 % opacity over a custom `Shape`. |
+| `AnimatedDoughnut` | `sprinkles` (14, built once), `spin`, `bob` | Two `withAnimation` calls in `onAppear`: a 14 s linear spin and a 2.2 s ease-in-out bob that reverses. `DoughnutShape` adds two concentric ellipses, and `AnimatedDoughnut` fills it with `FillStyle(eoFill: true)` to cut the hole. |
+| `MainView`, `CoffeeChoiceView`, `CoffeeBeanOption`, `LShape`, `DoughnutView` | none | Static layout. In Coffee Shop the motion comes from the background behind the cards. Each card's backdrop is an `LShape` filled with `.ultraThinMaterial` at 30 % opacity. |
 
 Two animation styles are used, each for a reason:
 
@@ -158,14 +159,23 @@ Two animation styles are used, each for a reason:
   icons and destinations, and the compiler catches a missing branch.
 - **Positions as fractions (0...1) of the container.** The beans and the
   background circles store `x` and `y` as fractions and resolve them through
-  `GeometryReader`. Layouts adapt to any screen size, to iPad, to rotation and
-  to multi-window, and nothing reads `UIScreen.main`.
-- **Random values generated once.** Every random layout is built by a
-  `static func make…()` into a `@State` array. Calling `.random` inside `body`
-  would re-roll the layout on every re-render and make the scene jump.
-- **Self-contained demos.** Each demo can be read, previewed (`#Preview`) and
-  removed on its own. The only shared view is the background.
-- **No dependencies.** SwiftUI and Foundation only, so a clone builds as is.
+  `GeometryReader`, so their positions follow the container size and nothing
+  reads `UIScreen.main`. This covers positions only: the bean size (60 pt),
+  the steam offsets (-55 and -190 pt) and the doughnut sizes (180 and 50 pt)
+  are fixed. Rotation and multi-window have not been tested.
+- **Random values built outside `body`.** The four random layouts (circles,
+  beans, wisps, sprinkles) are each built by a `private static func make…()`
+  into a `@State` array. Calling `.random` inside `body` would re-roll the
+  layout on every re-render and make the scene jump. The circles, wisps and
+  sprinkles are built once per view instance; the beans are rebuilt after
+  each tap.
+- **Self-contained demos.** Each demo's root view has an Xcode preview
+  (`#Preview` in five demo files, `PreviewProvider` in the four Coffee Shop
+  files). `CoffeeArtBackgroundView` is the one view that two or more demos
+  use.
+- **No third-party package.** The code uses Apple frameworks only: SwiftUI,
+  UIKit's system colors (`UIColor`) and one `DispatchQueue` call, so a clone
+  builds as is.
 
 ## Known limitations
 
@@ -179,12 +189,19 @@ document:
 - **Floating Beans: repeated taps.** A tap during a scatter starts another
   scatter and schedules another respawn. The `asyncAfter` respawn is not
   cancelled when the view goes away.
+- **Floating Beans: slow beans are cut short.** A bean's scatter lasts 0.5 to
+  2.0 s, and the respawn comes 1.5 s after the tap. Beans slower than 1.5 s
+  are replaced before their animation ends.
+- **Background circles: `scaleEffect` comes after `position`.** Like the bean
+  rotation, it scales each circle's full-screen frame around the screen
+  center, so a pulsing circle also moves towards or away from the center.
+- **Coffee Shop: the arrow buttons do nothing.** The button on each card has
+  an empty action (`CoffeeBeanOption.swift`).
 - **Reduce Motion is not respected.** No demo reads
   `accessibilityReduceMotion`. Several demos loop forever, so this matters for
   users who are sensitive to motion.
 - **Type names differ from demo titles** (see the table under
-  [Source layout](#source-layout)). Renaming them is a small refactor that was
-  kept out of the documentation work.
+  [Source layout](#source-layout)). They have not been renamed.
 - **The README GIFs are not recordings.** They are hand-written canvas
   re-creations, so they must be updated by hand when a demo changes. See
   [`previews/tools/README.md`](previews/tools/README.md).
@@ -193,7 +210,8 @@ document:
 
 Both test targets contain only the Xcode template: an empty Swift Testing
 case, and a UI test that launches the app and measures launch time. No demo
-logic is covered yet. Good first candidates:
+logic is covered, and the repository has no CI workflow. Good first
+candidates:
 
 - `AnimationDemo`: every case has a non-empty `subtitle` and a valid `symbol`.
 - The `make…()` factories: they return the expected counts, with fractions
@@ -202,11 +220,12 @@ logic is covered yet. Good first candidates:
 - A UI test that opens each gallery entry and checks that its navigation
   title appears.
 
-Run the tests with:
+Run the tests with the command below. Replace `iPhone 17` with a simulator
+that `xcrun simctl list devices available` lists on your Mac:
 
 ```sh
 xcodebuild test \
   -project CoffeeBeansAnimationApp.xcodeproj \
   -scheme CoffeeBeansAnimationApp \
-  -destination 'platform=iOS Simulator,name=iPhone 16'
+  -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
