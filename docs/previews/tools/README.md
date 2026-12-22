@@ -47,8 +47,9 @@ The GIFs do not loop seamlessly: each one jumps back to its first frame.
 
 `render.html` re-implements each demo in JavaScript from its Swift source,
 with the same sizes, colors, durations, easing curves and image assets. It
-has not been updated for the Floating Beans fixes (respawn after the slowest
-bean) or for Reduce Motion.
+has not been updated for the Floating Beans fixes (it still turns the beans
+around the center of the view and respawns them 1.5 s after the tap) or for
+Reduce Motion.
 
 ## Files
 
