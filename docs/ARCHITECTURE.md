@@ -170,9 +170,9 @@ Two animation styles are used, each for a reason:
   sprinkles are built once per view instance; the beans are rebuilt after
   each tap.
 - **Self-contained demos.** Each demo's root view has an Xcode preview
-  (`#Preview` in five demo files, `PreviewProvider` in the four Coffee Shop
-  files). `CoffeeArtBackgroundView` is the one view that two or more demos
-  use.
+  (`#Preview` in the four other files under `Demos/` and in the shared
+  background, `PreviewProvider` in the four Coffee Shop files).
+  `CoffeeArtBackgroundView` is the one view that two or more demos use.
 - **No third-party package.** The code uses Apple frameworks only: SwiftUI,
   UIKit's system colors (`UIColor`) and one `DispatchQueue` call, so a clone
   builds as is.
@@ -195,6 +195,7 @@ document:
 - **Background circles: `scaleEffect` comes after `position`.** Like the bean
   rotation, it scales each circle's full-screen frame around the screen
   center, so a pulsing circle also moves towards or away from the center.
+  This is read from the code and has not been checked on a device.
 - **Coffee Shop: the arrow buttons do nothing.** The button on each card has
   an empty action (`CoffeeBeanOption.swift`).
 - **Reduce Motion is not respected.** No demo reads

@@ -27,7 +27,7 @@ A SwiftUI portfolio of small, self-contained animation showcases built around a 
 
 | Demo | What it shows |
 |------|---------------|
-| **Coffee Shop** | Animated storefront: pulsing gradient backdrop with glass (`.ultraThinMaterial`) product cards over a custom `LShape`. |
+| **Coffee Shop** | Animated storefront: pulsing gradient backdrop behind product cards, each drawn as a custom `LShape` filled with glass (`.ultraThinMaterial`). |
 | **Floating Beans** | 50 beans at random positions, still until you tap. A tap scatters them with a fade, then a fresh batch spawns in. |
 | **Coffee Art Background** | A looping linear-gradient drift with blurred, gently pulsing coffee-toned circles. |
 | **Rising Steam** | Wisps of steam rise from a cup, swaying and fading out as they climb. |
