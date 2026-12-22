@@ -229,8 +229,9 @@ Not covered: the animations themselves, the scatter and respawn of the beans
 (`scatter()`), Reduce Motion, and the three other `make…()` factories, which
 are `private`.
 
-CI (`.github/workflows/ci.yml`) builds the app and runs the unit tests on
-each push to `main` and each pull request. It does not run the UI tests.
+CI (`.github/workflows/ci.yml`) builds the app and runs the unit tests. It
+is set to run on each push to `main` and each pull request; only pushes have
+triggered it so far. It does not run the UI tests.
 
 Run all the tests with the command below. Replace `iPhone 17` with a
 simulator that `xcrun simctl list devices available` lists on your Mac:

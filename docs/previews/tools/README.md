@@ -50,7 +50,3 @@ Requirements: a Mac with Xcode, and Python 3 with Pillow (`pip install pillow`).
 - **No seamless loop.** Each GIF jumps back to its first frame.
 - **Reduced quality.** 12 frames per second and 128 colors, so gradients show
   bands that the app does not have.
-- **History.** Until commit `b545e31` the GIFs were canvas re-creations drawn
-  by a JavaScript copy of the demos. That generator was removed: it had
-  drifted from the app and showed 50 beans spread over the screen while the
-  app put them all in the four corners.
