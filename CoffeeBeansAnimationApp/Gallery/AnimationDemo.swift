@@ -23,11 +23,11 @@ enum AnimationDemo: String, CaseIterable, Identifiable {
     var subtitle: String {
         switch self {
         case .coffeeShop:      return "Animated storefront with glass cards"
-        case .floatingBeans:   return "Tap to scatter 50 drifting beans"
+        case .floatingBeans:   return "Tap to scatter 50 beans"
         case .coffeeArt:       return "Pulsing blurred gradient backdrop"
         case .risingSteam:     return "Steam wisps rising from a cup"
         case .revealCup:       return "Button-triggered scale transition"
-        case .doughnutCard:    return "Product card layout"
+        case .doughnutCard:    return "Spinning doughnut on a product card"
         }
     }
 

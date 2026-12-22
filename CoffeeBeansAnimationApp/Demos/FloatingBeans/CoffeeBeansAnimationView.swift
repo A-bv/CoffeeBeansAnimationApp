@@ -7,8 +7,8 @@
 
 import SwiftUI
 
-/// Self-contained showcase: 50 coffee beans drift across the screen. Tapping
-/// scatters them off-screen with a fade, then a fresh batch spawns in.
+/// Self-contained showcase: 50 coffee beans sit still at random positions.
+/// Tapping scatters them with a fade, then a fresh batch spawns in.
 struct CoffeeBeansAnimationView: View {
     @State private var beans: [CoffeeBean] = CoffeeBeansAnimationView.makeBeans()
 
