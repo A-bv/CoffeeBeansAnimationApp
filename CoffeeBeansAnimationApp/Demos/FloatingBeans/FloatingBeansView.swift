@@ -11,13 +11,17 @@ import SwiftUI
 /// Tapping scatters them with a fade, then a fresh batch spawns in.
 struct FloatingBeansView: View {
     @State private var beans: [CoffeeBean] = FloatingBeansView.makeBeans()
+    @State private var respawn: Task<Void, Never>?
 
     private static func makeBeans() -> [CoffeeBean] {
         (0..<50).map { _ in
             CoffeeBean(
                 // Positions are stored as fractions (0...1) of the container so
                 // the layout is resolution-independent and works on any device.
-                position: CGPoint(x: .random(in: 0...1), y: .random(in: 0...1)),
+                // `CGFloat.random` is spelled out: with integer literals,
+                // `.random(in: 0...1)` picks `CGPoint(x: Int, y: Int)` and
+                // only returns 0 or 1, which puts every bean in a corner.
+                position: CGPoint(x: CGFloat.random(in: 0...1), y: CGFloat.random(in: 0...1)),
                 speed: .random(in: 0.5...2.0),
                 rotation: .degrees(.random(in: 0...360))
             )
@@ -35,12 +39,14 @@ struct FloatingBeansView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 60, height: 60)
+                        // Rotate before positioning, so the bean turns around
+                        // its own center and stays where `position` puts it.
+                        .rotationEffect(bean.rotation)
                         .position(
                             x: bean.position.x * geo.size.width,
                             y: bean.position.y * geo.size.height
                         )
                         .opacity(bean.opacity)
-                        .rotationEffect(bean.rotation)
                         .animation(.easeInOut(duration: bean.speed), value: bean.position)
                         .animation(.easeInOut(duration: bean.speed), value: bean.opacity)
                 }
@@ -48,18 +54,28 @@ struct FloatingBeansView: View {
             .onTapGesture { scatter() }
         }
         .ignoresSafeArea()
+        .onDisappear {
+            respawn?.cancel()
+            respawn = nil
+        }
     }
 
     /// Push every bean outward (intentionally past the edges) and fade it out,
-    /// then respawn a new batch once the scatter animation has played.
+    /// then respawn a new batch once the slowest bean has finished. A tap
+    /// during a scatter is ignored.
     private func scatter() {
+        guard respawn == nil else { return }
         for index in beans.indices {
             beans[index].position.x += .random(in: -0.6...0.6)
             beans[index].position.y += .random(in: -0.6...0.6)
             beans[index].opacity = 0
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+        let slowest = beans.map(\.speed).max() ?? 0
+        respawn = Task {
+            try? await Task.sleep(for: .seconds(slowest))
+            guard !Task.isCancelled else { return }
             beans = Self.makeBeans()
+            respawn = nil
         }
     }
 }
