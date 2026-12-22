@@ -1,10 +1,54 @@
-# README preview generator
+# README previews
 
-The GIFs in `docs/previews/` are **canvas re-creations** of the SwiftUI
-demos, not simulator recordings. `render.html` re-implements each demo in
-JavaScript from its Swift source, with the same sizes, colors, durations,
-easing curves and image assets. This lets the previews be generated on any
-machine, without a Mac or a simulator.
+The GIFs in `docs/previews/` are **recordings of the iOS simulator**
+(iPhone 17, iOS 26.5, light appearance). This folder holds two tool sets:
+
+- `frames.swift` and `mov2gif.py` turn a simulator recording into a GIF.
+  They made the GIFs that are committed.
+- `render.html`, `capture.js` and `togif.py` draw **canvas re-creations** of
+  the demos without a Mac. They made the earlier GIFs. Running them replaces
+  the recordings with re-creations, under the same file names.
+
+## Record a demo again
+
+Requirements: a Mac with Xcode, and Python 3 with Pillow.
+
+1. Run the app in a simulator and open the demo.
+2. Record it. Stop with Ctrl-C:
+
+   ```sh
+   xcrun simctl io booted recordVideo --codec h264 coffee-shop.mov
+   ```
+
+3. Turn the part you want into a GIF, as `start:duration` in seconds. Several
+   segments are joined:
+
+   ```sh
+   python3 mov2gif.py coffee-shop 2:6
+   python3 mov2gif.py reveal-cup 5:2.6 12.2:1.8
+   ```
+
+`mov2gif.py` reads `<name>.mov` from the current folder and writes
+`docs/previews/<name>.gif` at 280 px wide, 12 frames per second and 128
+colors. The recordings are not committed.
+
+| GIF | Shows | Length |
+|---|---|---|
+| `coffee-shop.gif` | Coffee Shop | 6 s |
+| `floating-beans.gif` | Floating Beans: still, tap, scatter, new batch | 5.6 s |
+| `coffee-art.gif` | Coffee Art Background | 6 s |
+| `rising-steam.gif` | Rising Steam | 6 s |
+| `reveal-cup.gif` | Reveal Cup: show, then hide (the pause between the two is cut) | 4.4 s |
+| `doughnut-card.gif` | Doughnut Card, one full spin | 14 s |
+
+The GIFs do not loop seamlessly: each one jumps back to its first frame.
+
+# Canvas re-creations
+
+`render.html` re-implements each demo in JavaScript from its Swift source,
+with the same sizes, colors, durations, easing curves and image assets. It
+has not been updated for the Floating Beans fixes (respawn after the slowest
+bean) or for Reduce Motion.
 
 ## Files
 
@@ -16,7 +60,7 @@ machine, without a Mac or a simulator.
 
 ## Demo → Swift source
 
-| GIF | Re-implements | Loop |
+| GIF | Re-implements | Loop of the re-creation |
 |---|---|---|
 | `coffee-shop.gif` | `Demos/CoffeeShop/*` over `Shared/CoffeeArtBackgroundView.swift` | 6 s |
 | `floating-beans.gif` | `Demos/FloatingBeans/FloatingBeansView.swift` over the background | 5 s (idle → tap → scatter → respawn) |
@@ -78,6 +122,6 @@ Options (environment variables):
   hand-drawn look-alikes. `.ultraThinMaterial` is a translucent white fill.
 - **Recording aid.** The white dot in Floating Beans shows where the tap
   happens. It is not part of the app.
-- **Not proof that the app builds or runs.** For true-to-device previews,
-  record the simulator on a Mac (`xcrun simctl io booted recordVideo`) and
-  replace the GIFs, keeping the same file names.
+- **Not proof that the app builds or runs.** The re-creations showed 50 beans
+  spread over the screen while the app put them all in the four corners, a
+  bug that only the simulator recording revealed.

@@ -21,7 +21,7 @@ A SwiftUI portfolio of small, self-contained animation showcases built around a 
   </tr>
 </table>
 
-<sub>Previews are canvas re-creations generated from the SwiftUI source (same sizes, colors, timings and image assets). Fonts and SF Symbols are approximated, and the tap marker in Floating Beans is only there to show where the tap happens. See <a href="docs/previews/tools/README.md"><code>docs/previews/tools</code></a> to regenerate them.</sub>
+<sub>Previews are recordings of the iOS simulator (iPhone 17, iOS 26.5), cut to a few seconds and reduced to 12 frames per second and 128 colors. See <a href="docs/previews/tools/README.md"><code>docs/previews/tools</code></a> to record them again.</sub>
 
 ## Showcases
 
@@ -76,6 +76,9 @@ State is a local `@State` inside the view that animates. Three of the six
 demos (Coffee Shop, Floating Beans, Coffee Art Background) show the shared
 animated background, which holds its own state. The Coffee Shop cards hold
 none. No data passes between demos.
+
+Every demo reads the Reduce Motion accessibility setting and stays still, or
+fades instead of moving, when it is on.
 
 There is no networking, no persistence and no third-party package. The test
 targets contain only the Xcode templates, and there is no CI.

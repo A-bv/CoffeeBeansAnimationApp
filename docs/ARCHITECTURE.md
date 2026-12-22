@@ -11,6 +11,7 @@ together, the patterns each demo uses, and the trade-offs that were made.
 - [Composition](#composition)
 - [State and animation patterns](#state-and-animation-patterns)
 - [Design decisions](#design-decisions)
+- [Reduce Motion](#reduce-motion)
 - [Known limitations](#known-limitations)
 - [Testing](#testing)
 
@@ -63,7 +64,7 @@ CoffeeBeansAnimationAppTests/           # Unit test target (template only)
 CoffeeBeansAnimationAppUITests/         # UI test target (template only)
 docs/
 ├── ARCHITECTURE.md                     # This file
-└── previews/                           # README GIFs + the tool that generates them
+└── previews/                           # README GIFs (simulator recordings) + a canvas generator
 ```
 
 The rule is one folder per demo under `Demos/`. A view used by more than one
@@ -141,13 +142,16 @@ The app has no view model, no environment object and no `@Binding`.
 | View | State | Animation technique |
 |---|---|---|
 | `CoffeeArtBackgroundView` | `circles` (30, built once), `animate`, gradient start/end points | `animate` and the gradient points are flipped in `onAppear`. Each circle has its own `.animation(.easeInOut(duration:).repeatForever(autoreverses: true).delay(_:), value: animate)`, so the circles pulse out of phase. `scaleEffect` comes after `position`, so the pulse also moves each circle towards or away from the screen center (see [Known limitations](#known-limitations)). The gradient drifts with `.linear(duration: 30).repeatForever(autoreverses: true)`. |
-| `FloatingBeansView` | `beans` (50, rebuilt after each tap) | The beans do not move until a tap. A tap changes every bean's position and opacity. Each bean's own `.animation(.easeInOut(duration: bean.speed), value:)` animates the change over 0.5 to 2.0 s. `DispatchQueue.main.asyncAfter`, 1.5 s later, replaces the array with a new batch, which cuts short the beans slower than 1.5 s. |
+| `FloatingBeansView` | `beans` (50, rebuilt after each tap), `respawn` (the pending respawn `Task`) | The beans do not move until a tap. A tap changes every bean's position and opacity. Each bean's own `.animation(.easeInOut(duration: bean.speed), value:)` animates the change over 0.5 to 2.0 s. A `Task` sleeps for the slowest bean's duration, then replaces the array with a new batch. A tap while that task is pending is ignored, and `onDisappear` cancels it. |
 | `RisingSteamView` | `wisps` (7, built once), `animate` | `animate` is set in `onAppear`. Each wisp uses `.easeOut(duration:).repeatForever(autoreverses: false)` with a delay of `index × 0.35 s`, so the wisps rise one after another and restart from the cup. |
 | `RevealCupView` | `showCoffee` | `withAnimation { showCoffee.toggle() }` inserts or removes the cup, which uses `.transition(.scale)`. |
 | `AnimatedDoughnut` | `sprinkles` (14, built once), `spin`, `bob` | Two `withAnimation` calls in `onAppear`: a 14 s linear spin and a 2.2 s ease-in-out bob that reverses. `DoughnutShape` adds two concentric ellipses, and `AnimatedDoughnut` fills it with `FillStyle(eoFill: true)` to cut the hole. |
 | `CoffeeShopView`, `CoffeeChoiceView`, `CoffeeBeanOption`, `LShape`, `DoughnutView` | none | Static layout. In Coffee Shop the motion comes from the background behind the cards. Each card's backdrop is an `LShape` filled with `.ultraThinMaterial` at 30 % opacity. |
 
 Two animation styles are used, each for a reason:
+
+Every demo reads `accessibilityReduceMotion` (see
+[Reduce Motion](#reduce-motion)).
 
 - **Implicit animations** (`.animation(_:value:)` on each element) where every
   element needs its own duration or delay: background circles, beans, steam.
@@ -175,41 +179,47 @@ Two animation styles are used, each for a reason:
   background, `PreviewProvider` in the four Coffee Shop files).
   `CoffeeArtBackgroundView` is the one view that two or more demos use.
 - **No third-party package.** The code uses Apple frameworks only: SwiftUI,
-  UIKit's system colors (`UIColor`) and one `DispatchQueue` call, so a clone
-  builds as is.
+  UIKit's system colors (`UIColor`) and Swift concurrency (one `Task`), so a
+  clone builds as is.
+
+## Reduce Motion
+
+Each animated view reads `@Environment(\.accessibilityReduceMotion)`. When
+the setting is on:
+
+| View | Behavior |
+|---|---|
+| `CoffeeArtBackgroundView` | `onAppear` changes nothing, so the gradient and the circles stay still. This also covers Coffee Shop and the Floating Beans backdrop. |
+| `FloatingBeansView` | A tap fades the beans out without moving them, then the new batch appears. |
+| `RisingSteamView` | `animate` stays `false`, so the wisps stay still above the cup. |
+| `RevealCupView` | The cup uses `.transition(.opacity)` instead of `.scale`. |
+| `AnimatedDoughnut` | `onAppear` changes nothing, so the doughnut neither spins nor bobs. |
+
+Checked on the simulator for Rising Steam only (two screenshots 2 s apart are
+identical). The other four are read from the code.
 
 ## Known limitations
 
 These are known behaviors of the current code, not changes planned in this
 document:
 
-- **Floating Beans: `rotationEffect` comes after `position`.** It rotates each
-  bean's whole full-screen frame around the screen center. The random angle
-  therefore also moves the bean's position, and some beans start partly off
-  screen.
-- **Floating Beans: repeated taps.** A tap during a scatter starts another
-  scatter and schedules another respawn. The `asyncAfter` respawn is not
-  cancelled when the view goes away.
-- **Floating Beans: slow beans are cut short.** A bean's scatter lasts 0.5 to
-  2.0 s, and the respawn comes 1.5 s after the tap. Beans slower than 1.5 s
-  are replaced before their animation ends.
 - **Background circles: `scaleEffect` comes after `position`.** Like the bean
   rotation, it scales each circle's full-screen frame around the screen
   center, so a pulsing circle also moves towards or away from the center.
   This is read from the code and has not been checked on a device.
 - **Coffee Shop: the arrow buttons do nothing.** The button on each card has
   an empty action (`CoffeeBeanOption.swift`).
-- **Reduce Motion is not respected.** No demo reads
-  `accessibilityReduceMotion`. Several demos loop forever, so this matters for
-  users who are sensitive to motion.
-- **The README GIFs are not recordings.** They are hand-written canvas
-  re-creations, so they must be updated by hand when a demo changes. See
+- **Reduce Motion is read when a demo appears.** Turning the setting on or
+  off while a looping demo is open has no effect until the demo is reopened.
+- **The README GIFs are recorded by hand.** They are simulator recordings, so
+  they must be recorded again when a demo changes. See
   [`previews/tools/README.md`](previews/tools/README.md).
 
 ## Testing
 
 Both test targets contain only the Xcode template: an empty Swift Testing
-case, and a UI test that launches the app and measures launch time. No demo
+case, and UI tests that launch the app and measure launch time. They pass
+on an iPhone 17 simulator (iOS 26.5). No demo
 logic is covered, and the repository has no CI workflow. Good first
 candidates:
 
