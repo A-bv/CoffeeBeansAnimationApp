@@ -1,5 +1,5 @@
 //
-//  CoffeeSteamView.swift
+//  RisingSteamView.swift
 //  CoffeeBeansAnimationApp
 //
 //  Created by Alexandre Bevilacqua on 29.06.2026.
@@ -9,7 +9,7 @@ import SwiftUI
 
 /// Self-contained showcase: wisps of steam rise from a coffee cup, swaying and
 /// fading out as they climb, looping forever.
-struct CoffeeSteamView: View {
+struct RisingSteamView: View {
     /// One steam wisp. Randomized properties are computed once so the rising
     /// pattern stays stable across re-renders.
     private struct Wisp: Identifiable {
@@ -33,7 +33,7 @@ struct CoffeeSteamView: View {
         }
     }
 
-    @State private var wisps = CoffeeSteamView.makeWisps()
+    @State private var wisps = RisingSteamView.makeWisps()
     @State private var animate = false
 
     var body: some View {
@@ -79,5 +79,5 @@ struct CoffeeSteamView: View {
 }
 
 #Preview {
-    CoffeeSteamView()
+    RisingSteamView()
 }

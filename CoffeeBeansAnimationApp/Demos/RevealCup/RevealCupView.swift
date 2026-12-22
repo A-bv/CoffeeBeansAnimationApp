@@ -1,5 +1,5 @@
 //
-//  CoffeeHomeView.swift
+//  RevealCupView.swift
 //  CoffeeBeansAnimationApp
 //
 //  Created by Alexandre Bevilacqua on 11.01.2025.
@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// Simple showcase: a button that reveals a coffee cup with a scale transition.
-struct CoffeeHomeView: View {
+struct RevealCupView: View {
     @State private var showCoffee = false
 
     var body: some View {
@@ -41,5 +41,5 @@ struct CoffeeHomeView: View {
 }
 
 #Preview {
-    CoffeeHomeView()
+    RevealCupView()
 }

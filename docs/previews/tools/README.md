@@ -19,10 +19,10 @@ machine, without a Mac or a simulator.
 | GIF | Re-implements | Loop |
 |---|---|---|
 | `coffee-shop.gif` | `Demos/CoffeeShop/*` over `Shared/CoffeeArtBackgroundView.swift` | 6 s |
-| `floating-beans.gif` | `Demos/FloatingBeans/CoffeeBeansAnimationView.swift` over the background | 5 s (idle → tap → scatter → respawn) |
+| `floating-beans.gif` | `Demos/FloatingBeans/FloatingBeansView.swift` over the background | 5 s (idle → tap → scatter → respawn) |
 | `coffee-art.gif` | `Shared/CoffeeArtBackgroundView.swift` | 6 s |
-| `rising-steam.gif` | `Demos/RisingSteam/CoffeeSteamView.swift` | 4 s |
-| `reveal-cup.gif` | `Demos/RevealCup/CoffeeHomeView.swift` | 4.4 s (show → hide) |
+| `rising-steam.gif` | `Demos/RisingSteam/RisingSteamView.swift` | 4 s |
+| `reveal-cup.gif` | `Demos/RevealCup/RevealCupView.swift` | 4.4 s (show → hide) |
 | `doughnut-card.gif` | `Demos/DoughnutCard/DoughnutView.swift` | 14 s (one full spin) |
 
 Paths are relative to `CoffeeBeansAnimationApp/`.

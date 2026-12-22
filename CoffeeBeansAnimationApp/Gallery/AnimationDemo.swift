@@ -46,18 +46,18 @@ enum AnimationDemo: String, CaseIterable, Identifiable {
     var destination: some View {
         switch self {
         case .coffeeShop:
-            MainView()
+            CoffeeShopView()
         case .floatingBeans:
             ZStack {
                 CoffeeArtBackgroundView()
-                CoffeeBeansAnimationView()
+                FloatingBeansView()
             }
         case .coffeeArt:
             CoffeeArtBackgroundView()
         case .risingSteam:
-            CoffeeSteamView()
+            RisingSteamView()
         case .revealCup:
-            CoffeeHomeView()
+            RevealCupView()
         case .doughnutCard:
             DoughnutView()
                 .padding()

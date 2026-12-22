@@ -1,5 +1,5 @@
 //
-//  MainView.swift
+//  CoffeeShopView.swift
 //  CoffeeBeansAnimationApp
 //
 //  Created by Alexandre Bevilacqua on 12.01.2025.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct MainView: View {
+struct CoffeeShopView: View {
     var body: some View {
         ZStack {
             CoffeeArtBackgroundView()
@@ -16,8 +16,8 @@ struct MainView: View {
     }
 }
 
-struct MainView_Previews: PreviewProvider {
+struct CoffeeShopView_Previews: PreviewProvider {
     static var previews: some View {
-        MainView()
+        CoffeeShopView()
     }
 }

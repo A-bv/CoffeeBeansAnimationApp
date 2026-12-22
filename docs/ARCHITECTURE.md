@@ -43,16 +43,16 @@ CoffeeBeansAnimationApp/
 │   └── AnimationGalleryView.swift      # Gallery list + private GalleryCard row
 ├── Demos/
 │   ├── CoffeeShop/
-│   │   ├── MainView.swift              # Demo root: background + CoffeeChoiceView
+│   │   ├── CoffeeShopView.swift        # Demo root: background + CoffeeChoiceView
 │   │   ├── CoffeeChoiceView.swift      # "Best choice" header + two product cards
 │   │   ├── CoffeeBeanOption.swift      # One glass product card
 │   │   └── LShape.swift                # Custom Shape behind each card
 │   ├── FloatingBeans/
-│   │   └── CoffeeBeansAnimationView.swift  # 50 beans, tap to scatter and respawn
+│   │   └── FloatingBeansView.swift     # 50 beans, tap to scatter and respawn
 │   ├── RisingSteam/
-│   │   └── CoffeeSteamView.swift       # Looping steam wisps above a cup
+│   │   └── RisingSteamView.swift       # Looping steam wisps above a cup
 │   ├── RevealCup/
-│   │   └── CoffeeHomeView.swift        # Button + scale transition
+│   │   └── RevealCupView.swift         # Button + scale transition
 │   └── DoughnutCard/
 │       └── DoughnutView.swift          # DoughnutShape, AnimatedDoughnut, DoughnutView
 ├── Shared/
@@ -71,15 +71,16 @@ demo goes in `Shared/`. The Xcode project uses file-system synchronized
 folders (Xcode 16), so you can add, move or rename a file on disk without
 editing `project.pbxproj`.
 
-Some type names predate the gallery and do not match the demo titles:
+Each demo's root view is named after its gallery title, except Coffee Art
+Background, whose root is the shared view:
 
 | Demo (gallery title) | Root view | File |
 |---|---|---|
-| Coffee Shop | `MainView` | `Demos/CoffeeShop/MainView.swift` |
-| Floating Beans | `CoffeeArtBackgroundView` + `CoffeeBeansAnimationView` | `Demos/FloatingBeans/CoffeeBeansAnimationView.swift` |
+| Coffee Shop | `CoffeeShopView` | `Demos/CoffeeShop/CoffeeShopView.swift` |
+| Floating Beans | `CoffeeArtBackgroundView` + `FloatingBeansView` | `Demos/FloatingBeans/FloatingBeansView.swift` |
 | Coffee Art Background | `CoffeeArtBackgroundView` | `Shared/CoffeeArtBackgroundView.swift` |
-| Rising Steam | `CoffeeSteamView` | `Demos/RisingSteam/CoffeeSteamView.swift` |
-| Reveal Cup | `CoffeeHomeView` | `Demos/RevealCup/CoffeeHomeView.swift` |
+| Rising Steam | `RisingSteamView` | `Demos/RisingSteam/RisingSteamView.swift` |
+| Reveal Cup | `RevealCupView` | `Demos/RevealCup/RevealCupView.swift` |
 | Doughnut Card | `DoughnutView` | `Demos/DoughnutCard/DoughnutView.swift` |
 
 ## Navigation and the demo registry
@@ -111,22 +112,22 @@ and a destination.
 ```mermaid
 flowchart LR
     subgraph CoffeeShop["Coffee Shop"]
-        MainView --> BG1[CoffeeArtBackgroundView]
-        MainView --> CoffeeChoiceView
+        CoffeeShopView --> BG1[CoffeeArtBackgroundView]
+        CoffeeShopView --> CoffeeChoiceView
         CoffeeChoiceView -- "×2" --> CoffeeBeanOption
         CoffeeBeanOption --> LShape
     end
     subgraph FloatingBeans["Floating Beans"]
         ZS["ZStack (in AnimationDemo)"] --> BG2[CoffeeArtBackgroundView]
-        ZS --> CoffeeBeansAnimationView
+        ZS --> FloatingBeansView
     end
     subgraph DoughnutCard["Doughnut Card"]
         DoughnutView -- "180 pt + 50 pt" --> AnimatedDoughnut
         AnimatedDoughnut --> DoughnutShape
     end
     CoffeeArt["Coffee Art Background"] --> BG3[CoffeeArtBackgroundView]
-    RisingSteam["Rising Steam"] --> CoffeeSteamView
-    RevealCup["Reveal Cup"] --> CoffeeHomeView
+    RisingSteam["Rising Steam"] --> RisingSteamView
+    RevealCup["Reveal Cup"] --> RevealCupView
 ```
 
 Three of the six demos use `CoffeeArtBackgroundView`. Each push creates a new
@@ -140,11 +141,11 @@ The app has no view model, no environment object and no `@Binding`.
 | View | State | Animation technique |
 |---|---|---|
 | `CoffeeArtBackgroundView` | `circles` (30, built once), `animate`, gradient start/end points | `animate` and the gradient points are flipped in `onAppear`. Each circle has its own `.animation(.easeInOut(duration:).repeatForever(autoreverses: true).delay(_:), value: animate)`, so the circles pulse out of phase. `scaleEffect` comes after `position`, so the pulse also moves each circle towards or away from the screen center (see [Known limitations](#known-limitations)). The gradient drifts with `.linear(duration: 30).repeatForever(autoreverses: true)`. |
-| `CoffeeBeansAnimationView` | `beans` (50, rebuilt after each tap) | The beans do not move until a tap. A tap changes every bean's position and opacity. Each bean's own `.animation(.easeInOut(duration: bean.speed), value:)` animates the change over 0.5 to 2.0 s. `DispatchQueue.main.asyncAfter`, 1.5 s later, replaces the array with a new batch, which cuts short the beans slower than 1.5 s. |
-| `CoffeeSteamView` | `wisps` (7, built once), `animate` | `animate` is set in `onAppear`. Each wisp uses `.easeOut(duration:).repeatForever(autoreverses: false)` with a delay of `index × 0.35 s`, so the wisps rise one after another and restart from the cup. |
-| `CoffeeHomeView` | `showCoffee` | `withAnimation { showCoffee.toggle() }` inserts or removes the cup, which uses `.transition(.scale)`. |
+| `FloatingBeansView` | `beans` (50, rebuilt after each tap) | The beans do not move until a tap. A tap changes every bean's position and opacity. Each bean's own `.animation(.easeInOut(duration: bean.speed), value:)` animates the change over 0.5 to 2.0 s. `DispatchQueue.main.asyncAfter`, 1.5 s later, replaces the array with a new batch, which cuts short the beans slower than 1.5 s. |
+| `RisingSteamView` | `wisps` (7, built once), `animate` | `animate` is set in `onAppear`. Each wisp uses `.easeOut(duration:).repeatForever(autoreverses: false)` with a delay of `index × 0.35 s`, so the wisps rise one after another and restart from the cup. |
+| `RevealCupView` | `showCoffee` | `withAnimation { showCoffee.toggle() }` inserts or removes the cup, which uses `.transition(.scale)`. |
 | `AnimatedDoughnut` | `sprinkles` (14, built once), `spin`, `bob` | Two `withAnimation` calls in `onAppear`: a 14 s linear spin and a 2.2 s ease-in-out bob that reverses. `DoughnutShape` adds two concentric ellipses, and `AnimatedDoughnut` fills it with `FillStyle(eoFill: true)` to cut the hole. |
-| `MainView`, `CoffeeChoiceView`, `CoffeeBeanOption`, `LShape`, `DoughnutView` | none | Static layout. In Coffee Shop the motion comes from the background behind the cards. Each card's backdrop is an `LShape` filled with `.ultraThinMaterial` at 30 % opacity. |
+| `CoffeeShopView`, `CoffeeChoiceView`, `CoffeeBeanOption`, `LShape`, `DoughnutView` | none | Static layout. In Coffee Shop the motion comes from the background behind the cards. Each card's backdrop is an `LShape` filled with `.ultraThinMaterial` at 30 % opacity. |
 
 Two animation styles are used, each for a reason:
 
@@ -201,8 +202,6 @@ document:
 - **Reduce Motion is not respected.** No demo reads
   `accessibilityReduceMotion`. Several demos loop forever, so this matters for
   users who are sensitive to motion.
-- **Type names differ from demo titles** (see the table under
-  [Source layout](#source-layout)). They have not been renamed.
 - **The README GIFs are not recordings.** They are hand-written canvas
   re-creations, so they must be updated by hand when a demo changes. See
   [`previews/tools/README.md`](previews/tools/README.md).

@@ -1,5 +1,5 @@
 //
-//  CoffeeBeansAnimationView.swift
+//  FloatingBeansView.swift
 //  CoffeeBeansAnimationApp
 //
 //  Created by Alexandre Bevilacqua on 11.01.2025.
@@ -9,8 +9,8 @@ import SwiftUI
 
 /// Self-contained showcase: 50 coffee beans sit still at random positions.
 /// Tapping scatters them with a fade, then a fresh batch spawns in.
-struct CoffeeBeansAnimationView: View {
-    @State private var beans: [CoffeeBean] = CoffeeBeansAnimationView.makeBeans()
+struct FloatingBeansView: View {
+    @State private var beans: [CoffeeBean] = FloatingBeansView.makeBeans()
 
     private static func makeBeans() -> [CoffeeBean] {
         (0..<50).map { _ in
@@ -75,6 +75,6 @@ struct CoffeeBean: Identifiable {
 #Preview {
     ZStack {
         CoffeeArtBackgroundView()
-        CoffeeBeansAnimationView()
+        FloatingBeansView()
     }
 }
