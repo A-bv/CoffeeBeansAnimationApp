@@ -5,6 +5,7 @@ A SwiftUI portfolio of small, self-contained animation showcases built around a 
 ![Swift 5](https://img.shields.io/badge/Swift-5-F05138?logo=swift&logoColor=white)
 ![iOS 18.1+](https://img.shields.io/badge/iOS-18.1%2B-007AFF?logo=apple&logoColor=white)
 ![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-8E44AD)
+[![CI](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ci.yml)
 
 ## Previews
 
@@ -80,8 +81,10 @@ none. No data passes between demos.
 Every demo reads the Reduce Motion accessibility setting and stays still, or
 fades instead of moving, when it is on.
 
-There is no networking, no persistence and no third-party package. The test
-targets contain only the Xcode templates, and there is no CI.
+There is no networking, no persistence and no third-party package. Unit
+tests cover the demo list and the bean batch, UI tests cover the gallery
+navigation, and CI builds the app and runs the unit tests. The animations
+themselves are not tested.
 
 **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** has the details: the
 source layout, the composition of each demo, the state and animation

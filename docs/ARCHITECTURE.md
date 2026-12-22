@@ -60,11 +60,12 @@ CoffeeBeansAnimationApp/
 │   └── CoffeeArtBackgroundView.swift   # Animated backdrop, reused by 3 demos
 ├── Assets.xcassets                     # clearBean, beansGlassNoB, Chocolat color
 └── Preview Content/
-CoffeeBeansAnimationAppTests/           # Unit test target (template only)
-CoffeeBeansAnimationAppUITests/         # UI test target (template only)
+CoffeeBeansAnimationAppTests/           # Unit tests: AnimationDemo, bean batch
+CoffeeBeansAnimationAppUITests/         # UI tests: gallery navigation, Reveal Cup
+.github/workflows/ci.yml                # CI: build + unit tests
 docs/
 ├── ARCHITECTURE.md                     # This file
-└── previews/                           # README GIFs (simulator recordings) + a canvas generator
+└── previews/                           # README GIFs (simulator recordings) + recording scripts
 ```
 
 The rule is one folder per demo under `Demos/`. A view used by more than one
@@ -175,8 +176,7 @@ Every demo reads `accessibilityReduceMotion` (see
   sprinkles are built once per view instance; the beans are rebuilt after
   each tap.
 - **Self-contained demos.** Each demo's root view has an Xcode preview
-  (`#Preview` in the four other files under `Demos/` and in the shared
-  background, `PreviewProvider` in the four Coffee Shop files).
+  (`#Preview`).
   `CoffeeArtBackgroundView` is the one view that two or more demos use.
 - **No third-party package.** The code uses Apple frameworks only: SwiftUI,
   UIKit's system colors (`UIColor`) and Swift concurrency (one `Task`), so a
@@ -206,8 +206,8 @@ document:
 - **Background circles: `scaleEffect` comes after `position`.** It scales
   each circle's full-screen frame around the screen center, so a pulsing circle also moves towards or away from the center.
   This is read from the code and has not been checked on a device.
-- **Coffee Shop: the arrow buttons do nothing.** The button on each card has
-  an empty action (`CoffeeBeanOption.swift`).
+- **Coffee Shop: the cards lead nowhere.** The arrow on each card is a
+  decorative image, hidden from VoiceOver (`CoffeeBeanOption.swift`).
 - **In the three looping demos, Reduce Motion is read once, when the demo
   appears.** Turning the setting on or off while the background, the steam
   or the doughnut is on screen has no effect until the demo is reopened.
@@ -219,21 +219,21 @@ document:
 
 ## Testing
 
-Both test targets contain only the Xcode template: an empty Swift Testing
-case, and UI tests that launch the app and measure launch time. They pass
-on an iPhone 17 simulator (iOS 26.5). No demo
-logic is covered, and the repository has no CI workflow. Good first
-candidates:
+| Target | Test | Checks |
+|---|---|---|
+| Unit (Swift Testing) | `AnimationDemoTests` | The enum lists six demos with unique titles. Each case has a non-empty subtitle and a symbol that exists as an SF Symbol. |
+| Unit (Swift Testing) | `FloatingBeansTests` | A batch has 50 beans with positions inside `0...1`, speeds inside `0.5...2.0` and full opacity. No bean sits in a corner, which is the regression test for the integer-position bug. |
+| UI (XCTest) | `GalleryUITests` | Each gallery card opens a screen titled after its demo, and Back returns to the gallery. In Reveal Cup, the button shows the cup, then hides it. |
 
-- `AnimationDemo`: every case has a non-empty `subtitle` and a valid `symbol`.
-- The `make…()` factories: they return the expected counts, with fractions
-  inside `0...1`. They are `private static` today, so they would need to
-  become `internal` before `@testable import` can reach them.
-- A UI test that opens each gallery entry and checks that its navigation
-  title appears.
+Not covered: the animations themselves, the scatter and respawn of the beans
+(`scatter()`), Reduce Motion, and the three other `make…()` factories, which
+are `private`.
 
-Run the tests with the command below. Replace `iPhone 17` with a simulator
-that `xcrun simctl list devices available` lists on your Mac:
+CI (`.github/workflows/ci.yml`) builds the app and runs the unit tests on
+each push to `main` and each pull request. It does not run the UI tests.
+
+Run all the tests with the command below. Replace `iPhone 17` with a
+simulator that `xcrun simctl list devices available` lists on your Mac:
 
 ```sh
 xcodebuild test \
