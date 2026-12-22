@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    name: Build and unit tests
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      # The UI tests are left out: they need a booted simulator UI and run
+      # locally (see docs/ARCHITECTURE.md, Testing).
+      - name: Build and run unit tests
+        run: |
+          xcodebuild test \
+            -project CoffeeBeansAnimationApp.xcodeproj \
+            -scheme CoffeeBeansAnimationApp \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -only-testing:CoffeeBeansAnimationAppTests \
+            CODE_SIGNING_ALLOWED=NO
