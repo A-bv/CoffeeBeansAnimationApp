@@ -22,9 +22,9 @@ struct RevealCupView: View {
                 Text(showCoffee ? "Hide Coffee" : "Show Coffee")
                     .font(.headline)
                     .padding()
-                    .foregroundColor(.white)
+                    .foregroundStyle(.white)
                     .background(Color.brown)
-                    .cornerRadius(8)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
             }
 
             if showCoffee {
@@ -32,7 +32,7 @@ struct RevealCupView: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 100, height: 100)
-                    .foregroundColor(.brown)
+                    .foregroundStyle(.brown)
                     .padding()
                     // With Reduce Motion the cup fades instead of scaling.
                     .transition(reduceMotion ? .opacity : .scale)

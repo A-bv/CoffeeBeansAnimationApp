@@ -128,15 +128,15 @@ struct DoughnutView: View {
                             .font(.headline)
                         Text("Decadent doughnut to satisfy your sweet tooth.")
                             .font(.subheadline)
-                            .foregroundColor(.gray)
+                            .foregroundStyle(.gray)
                         Text("$5")
                             .font(.title2)
-                            .foregroundColor(.brown)
+                            .foregroundStyle(.brown)
                     }
                 }
                 .padding()
                 .background(Color(UIColor.systemGray6))
-                .cornerRadius(10)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
             }
         }
         .padding()

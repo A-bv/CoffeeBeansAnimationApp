@@ -16,8 +16,6 @@ struct CoffeeShopView: View {
     }
 }
 
-struct CoffeeShopView_Previews: PreviewProvider {
-    static var previews: some View {
-        CoffeeShopView()
-    }
+#Preview {
+    CoffeeShopView()
 }
