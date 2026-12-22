@@ -45,15 +45,14 @@ struct CoffeeBeanOption: View {
                         .opacity(0.3)
                         .shadow(radius: 5)
 
-                    Button(action: {
-
-                    }) {
-                        Image(systemName: "arrow.right.circle.fill")
-                            .foregroundStyle(Color("Chocolat"))
-                            .font(.system(size: 50))
-                            .frame(width: 55, height: 55)
-                            .clipShape(Circle())
-                    }
+                    // Decorative: the card has no destination, so the arrow
+                    // is an image, not a button, and VoiceOver skips it.
+                    Image(systemName: "arrow.right.circle.fill")
+                        .foregroundStyle(Color("Chocolat"))
+                        .font(.system(size: 50))
+                        .frame(width: 55, height: 55)
+                        .clipShape(Circle())
+                        .accessibilityHidden(true)
                 }
             )
             .clipShape(RoundedRectangle(cornerRadius: 10))
