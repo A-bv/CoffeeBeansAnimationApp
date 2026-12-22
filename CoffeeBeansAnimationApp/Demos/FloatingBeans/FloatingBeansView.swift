@@ -10,6 +10,7 @@ import SwiftUI
 /// Self-contained showcase: 50 coffee beans sit still at random positions.
 /// Tapping scatters them with a fade, then a fresh batch spawns in.
 struct FloatingBeansView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var beans: [CoffeeBean] = FloatingBeansView.makeBeans()
     @State private var respawn: Task<Void, Never>?
 
@@ -62,12 +63,14 @@ struct FloatingBeansView: View {
 
     /// Push every bean outward (intentionally past the edges) and fade it out,
     /// then respawn a new batch once the slowest bean has finished. A tap
-    /// during a scatter is ignored.
+    /// during a scatter is ignored. With Reduce Motion the beans only fade.
     private func scatter() {
         guard respawn == nil else { return }
         for index in beans.indices {
-            beans[index].position.x += .random(in: -0.6...0.6)
-            beans[index].position.y += .random(in: -0.6...0.6)
+            if !reduceMotion {
+                beans[index].position.x += .random(in: -0.6...0.6)
+                beans[index].position.y += .random(in: -0.6...0.6)
+            }
             beans[index].opacity = 0
         }
         let slowest = beans.map(\.speed).max() ?? 0

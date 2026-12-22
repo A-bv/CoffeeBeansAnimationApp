@@ -9,6 +9,7 @@ import SwiftUI
 
 /// Simple showcase: a button that reveals a coffee cup with a scale transition.
 struct RevealCupView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showCoffee = false
 
     var body: some View {
@@ -33,7 +34,8 @@ struct RevealCupView: View {
                     .frame(width: 100, height: 100)
                     .foregroundColor(.brown)
                     .padding()
-                    .transition(.scale)
+                    // With Reduce Motion the cup fades instead of scaling.
+                    .transition(reduceMotion ? .opacity : .scale)
             }
         }
         .padding()

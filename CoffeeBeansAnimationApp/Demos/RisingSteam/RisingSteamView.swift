@@ -10,6 +10,8 @@ import SwiftUI
 /// Self-contained showcase: wisps of steam rise from a coffee cup, swaying and
 /// fading out as they climb, looping forever.
 struct RisingSteamView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     /// One steam wisp. Randomized properties are computed once so the rising
     /// pattern stays stable across re-renders.
     private struct Wisp: Identifiable {
@@ -74,7 +76,8 @@ struct RisingSteamView: View {
                     .foregroundStyle(.brown)
             }
         }
-        .onAppear { animate = true }
+        // With Reduce Motion the wisps stay still above the cup.
+        .onAppear { animate = !reduceMotion }
     }
 }
 

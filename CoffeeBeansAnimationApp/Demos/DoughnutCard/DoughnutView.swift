@@ -53,6 +53,7 @@ struct AnimatedDoughnut: View {
         }
     }
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var sprinkles = AnimatedDoughnut.makeSprinkles()
     @State private var spin = false
     @State private var bob = false
@@ -96,6 +97,8 @@ struct AnimatedDoughnut: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .onAppear {
+            // With Reduce Motion the doughnut stays still.
+            guard !reduceMotion else { return }
             withAnimation(.linear(duration: 14).repeatForever(autoreverses: false)) {
                 spin = true
             }

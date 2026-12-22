@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct CoffeeArtBackgroundView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     /// A single blurred circle in the animated backdrop. All of its randomized
     /// properties are computed once (at model-creation time) so the layout stays
     /// stable across re-renders instead of re-rolling on every `body` evaluation.
@@ -94,6 +96,8 @@ struct CoffeeArtBackgroundView: View {
         }
         .ignoresSafeArea()
         .onAppear {
+            // With Reduce Motion the backdrop stays still.
+            guard !reduceMotion else { return }
             gradientStartPoint = .bottomLeading
             gradientEndPoint = .topTrailing
             animate = true
