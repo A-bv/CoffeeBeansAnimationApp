@@ -14,7 +14,8 @@ struct FloatingBeansView: View {
     @State private var beans: [CoffeeBean] = FloatingBeansView.makeBeans()
     @State private var respawn: Task<Void, Never>?
 
-    private static func makeBeans() -> [CoffeeBean] {
+    /// Internal, not private, so the unit tests can check the batch.
+    static func makeBeans() -> [CoffeeBean] {
         (0..<50).map { _ in
             CoffeeBean(
                 // Positions are stored as fractions (0...1) of the container so

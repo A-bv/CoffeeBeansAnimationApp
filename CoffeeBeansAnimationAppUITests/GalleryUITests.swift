@@ -1,0 +1,67 @@
+//
+//  GalleryUITests.swift
+//  CoffeeBeansAnimationAppUITests
+//
+
+import XCTest
+
+final class GalleryUITests: XCTestCase {
+
+    /// The gallery titles, in order. They mirror `AnimationDemo`, which a UI
+    /// test cannot import.
+    private let titles = [
+        "Coffee Shop",
+        "Floating Beans",
+        "Coffee Art Background",
+        "Rising Steam",
+        "Reveal Cup",
+        "Doughnut Card",
+    ]
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// Every card opens a screen titled after its demo, and Back returns to
+    /// the gallery.
+    @MainActor
+    func testEveryCardOpensItsDemo() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let gallery = app.navigationBars["Animations"]
+        XCTAssertTrue(gallery.waitForExistence(timeout: 10))
+
+        for title in titles {
+            let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title + ".")).firstMatch
+            XCTAssertTrue(card.waitForExistence(timeout: 5), "No card for \(title)")
+            card.tap()
+
+            let demo = app.navigationBars[title]
+            XCTAssertTrue(demo.waitForExistence(timeout: 5), "\(title) did not open")
+
+            demo.buttons.firstMatch.tap()
+            XCTAssertTrue(gallery.waitForExistence(timeout: 5), "Back from \(title) did not return to the gallery")
+        }
+    }
+
+    /// Reveal Cup: the button shows the cup, then hides it.
+    @MainActor
+    func testRevealCupShowsAndHidesTheCup() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Reveal Cup.")).firstMatch.tap()
+
+        let show = app.buttons["Show Coffee"]
+        XCTAssertTrue(show.waitForExistence(timeout: 5))
+        show.tap()
+
+        let hide = app.buttons["Hide Coffee"]
+        XCTAssertTrue(hide.waitForExistence(timeout: 5))
+        hide.tap()
+
+        XCTAssertTrue(show.waitForExistence(timeout: 5))
+    }
+}
