@@ -1,5 +1,5 @@
 //
-//  LShapeView.swift
+//  LShape.swift
 //  CoffeeBeansAnimationApp
 //
 //  Created by Alexandre Bevilacqua on 12.01.2025.
@@ -37,7 +37,7 @@ struct LShape: Shape {
     }
 }
 
-struct ContentView_Previews: PreviewProvider {
+struct LShape_Previews: PreviewProvider {
     static var previews: some View {
         LShape(cornerRadius: 20)
             .frame(width: 200, height: 200)
