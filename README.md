@@ -7,6 +7,7 @@
 ![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-8E44AD)
 [![CI](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ci.yml)
 [![UI tests](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ui-tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey.svg)](LICENSE)
 
 The app opens on a gallery. Each entry opens a full-screen demo.
 
@@ -105,3 +106,7 @@ xcodebuild test \
 ## Author
 
 Built and maintained by [A-bv](https://github.com/A-bv) · [LinkedIn](https://www.linkedin.com/in/bba4).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
