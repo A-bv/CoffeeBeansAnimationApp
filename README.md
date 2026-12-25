@@ -84,7 +84,7 @@ fades instead of moving, when it is on.
 
 There is no networking, no persistence and no third-party package. Unit
 tests cover the demo list and the bean batch, UI tests cover the gallery
-navigation, and CI builds the app and runs the unit tests. The animations
+navigation, and CI runs both on GitHub. The animations
 themselves are not tested.
 
 **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** has the details: the
