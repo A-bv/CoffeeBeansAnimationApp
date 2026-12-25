@@ -3,8 +3,11 @@
 usage: python3 mov2gif.py <name> <start:duration> [<start:duration> ...]
 
 Reads <name>.mov from the current folder, extracts the given segments with
-frames.swift (12 fps, 280 px wide), quantizes every frame to one shared
-128-color palette and writes ../<name>.gif.
+frames.swift, quantizes every frame to one shared palette and writes
+../<name>.gif.
+
+Environment variables: FPS (12 by default), WIDTH in pixels (280) and COLORS
+(128). Lower them to make a GIF smaller.
 """
 import glob
 import os
@@ -15,8 +18,9 @@ import tempfile
 
 from PIL import Image
 
-FPS = 12
-WIDTH = 280
+FPS = int(os.environ.get("FPS", 12))
+WIDTH = int(os.environ.get("WIDTH", 280))
+COLORS = int(os.environ.get("COLORS", 128))
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 name = sys.argv[1]
@@ -39,7 +43,7 @@ sample = frames[:: max(1, len(frames) // 12)]
 sheet = Image.new("RGB", (sample[0].width * len(sample), sample[0].height))
 for i, frame in enumerate(sample):
     sheet.paste(frame, (i * frame.width, 0))
-palette = sheet.quantize(colors=128, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+palette = sheet.quantize(colors=COLORS, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
 quantized = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
 
 out = os.path.join(HERE, "..", f"{name}.gif")

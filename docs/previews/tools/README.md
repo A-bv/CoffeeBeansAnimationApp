@@ -31,15 +31,15 @@ Requirements: a Mac with Xcode, and Python 3 with Pillow (`pip install pillow`).
 | File | Role |
 |---|---|
 | `frames.swift` | Extracts frames from a `.mov` as PNGs with AVFoundation, at a given rate, start, duration and width. |
-| `mov2gif.py` | Calls `frames.swift` for each segment, reduces every frame to one shared 128-color palette, so colors do not flicker, and writes a looping GIF at 280 px wide and 12 frames per second. |
+| `mov2gif.py` | Calls `frames.swift` for each segment, reduces every frame to one shared 128-color palette, so colors do not flicker, and writes a looping GIF at 280 px wide and 12 frames per second. The `FPS`, `WIDTH` and `COLORS` environment variables change these values. |
 
 ## The six GIFs
 
 | GIF | Shows | Length |
 |---|---|---|
-| `coffee-shop.gif` | Coffee Shop | 6 s |
-| `floating-beans.gif` | Floating Beans: still, tap, scatter, new batch | 5.6 s |
-| `coffee-art.gif` | Coffee Art Background | 6 s |
+| `coffee-shop.gif` | Coffee Shop | 3 s |
+| `floating-beans.gif` | Floating Beans: still, tap, scatter, new batch | 4.4 s |
+| `coffee-art.gif` | Coffee Art Background | 4 s |
 | `rising-steam.gif` | Rising Steam | 6 s |
 | `reveal-cup.gif` | Reveal Cup: show, then hide (the pause between the two is cut) | 4.4 s |
 | `doughnut-card.gif` | Doughnut Card, one full spin | 14 s |
@@ -49,4 +49,7 @@ Requirements: a Mac with Xcode, and Python 3 with Pillow (`pip install pillow`).
 - **Recorded by hand.** When a demo changes, its GIF must be recorded again.
 - **No seamless loop.** Each GIF jumps back to its first frame.
 - **Reduced quality.** 12 frames per second and 128 colors, so gradients show
-  bands that the app does not have.
+  bands that the app does not have. The three GIFs with the animated
+  background (`coffee-shop`, `floating-beans`, `coffee-art`) use 10 frames per
+  second, 240 px and 64 colors (`FPS=10 WIDTH=240 COLORS=64`) to stay under
+  1 MB each.
