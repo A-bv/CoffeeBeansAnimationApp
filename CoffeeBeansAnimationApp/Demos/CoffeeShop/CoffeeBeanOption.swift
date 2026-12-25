@@ -64,8 +64,11 @@ struct CoffeeBeanOption: View {
                 .frame(height: 100)
                 .clipShape(Circle())
                 .offset(y: -60)
+                .accessibilityHidden(true)
         }
         .padding(.top, 60)
+        // VoiceOver reads the card as one element: name, description, price.
+        .accessibilityElement(children: .combine)
     }
 }
 

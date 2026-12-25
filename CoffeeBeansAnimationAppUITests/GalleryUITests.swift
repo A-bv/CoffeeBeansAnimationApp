@@ -63,6 +63,24 @@ final class GalleryUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Floating Beans"].exists)
     }
 
+    /// Coffee Shop: each card exposes one element that carries its name and
+    /// description together.
+    @MainActor
+    func testCoffeeShopCardsAreSingleElements() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Coffee Shop.")).firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Coffee Shop"].waitForExistence(timeout: 5))
+
+        for name in ["Robusta beans", "Arabica beans"] {
+            let card = app.descendants(matching: .any).matching(
+                NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", name, "flavor")
+            )
+            XCTAssertEqual(card.count, 1, "\(name) should be one element")
+        }
+    }
+
     /// Reveal Cup: the button shows the cup, then hides it.
     @MainActor
     func testRevealCupShowsAndHidesTheCup() throws {
