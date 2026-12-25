@@ -18,7 +18,8 @@ final class GalleryUITests: XCTestCase {
         "Doughnut Card",
     ]
 
-    override func setUpWithError() throws {
+    @MainActor
+    override func setUp() async throws {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
     }

@@ -42,7 +42,7 @@ enum AnimationDemo: String, CaseIterable, Identifiable {
         }
     }
 
-    @ViewBuilder
+    @MainActor @ViewBuilder
     var destination: some View {
         switch self {
         case .coffeeShop:
