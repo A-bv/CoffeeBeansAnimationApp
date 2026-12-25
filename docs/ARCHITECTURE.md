@@ -62,7 +62,7 @@ CoffeeBeansAnimationApp/
 └── Preview Content/
 CoffeeBeansAnimationAppTests/           # Unit tests: AnimationDemo, bean batch
 CoffeeBeansAnimationAppUITests/         # UI tests: gallery, Floating Beans, Coffee Shop, Reveal Cup
-.github/workflows/ci.yml                # CI, described in the README's Tests section
+.github/workflows/                      # CI, described in the README's Tests section
 docs/
 ├── ARCHITECTURE.md                     # This file
 └── previews/                           # README GIFs (simulator recordings) + recording scripts
