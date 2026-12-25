@@ -1,14 +1,14 @@
 # Coffee Animations
 
-A SwiftUI portfolio of small, self-contained animation showcases built around a coffee theme. The app opens on a gallery; each entry pushes a full-screen demo.
+**Six small SwiftUI animation demos on a coffee theme, in one gallery app.**
 
-![Swift 5](https://img.shields.io/badge/Swift-5-F05138?logo=swift&logoColor=white)
+![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
 ![iOS 18.1+](https://img.shields.io/badge/iOS-18.1%2B-007AFF?logo=apple&logoColor=white)
 ![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-8E44AD)
 [![CI](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ci.yml)
 [![UI tests](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ui-tests.yml)
 
-## Previews
+The app opens on a gallery. Each entry opens a full-screen demo.
 
 <table>
   <tr>
@@ -23,42 +23,20 @@ A SwiftUI portfolio of small, self-contained animation showcases built around a 
   </tr>
 </table>
 
-<sub>Previews are recordings of the iOS simulator (iPhone 17, iOS 26.5), cut to a few seconds and reduced to 12 frames per second and 128 colors. See <a href="docs/previews/tools/README.md"><code>docs/previews/tools</code></a> to record them again.</sub>
+<sub>Previews are recordings of the iOS simulator. See <a href="docs/previews/tools/README.md"><code>docs/previews/tools</code></a> to record them again.</sub>
 
-## Showcases
+## Features
 
 | Demo | What it shows |
 |------|---------------|
-| **Coffee Shop** | Animated storefront: pulsing gradient backdrop behind product cards, each drawn as a custom `LShape` filled with glass (`.ultraThinMaterial`). |
+| **Coffee Shop** | Animated storefront: pulsing gradient backdrop behind product cards, each drawn as a custom L-shaped card filled with a glass material. |
 | **Floating Beans** | 50 beans at random positions, still until you tap. A tap scatters them with a fade, then a fresh batch spawns in. |
 | **Coffee Art Background** | A looping linear-gradient drift with blurred, gently pulsing coffee-toned circles. |
 | **Rising Steam** | Wisps of steam rise from a cup, swaying and fading out as they climb. |
 | **Reveal Cup** | Button-triggered scale transition revealing a coffee cup. |
 | **Doughnut Card** | A chocolate-glazed doughnut with sprinkles that slowly spins and bobs, above a product card that shows a smaller copy of it. |
 
-## Requirements
-
-- Xcode 16 or later
-- iOS 18.1+ deployment target, iPhone and iPad (builds in the Swift 5 language mode)
-- No third-party dependencies
-
-## Build & run
-
-```bash
-git clone https://github.com/A-bv/CoffeeBeansAnimationApp.git
-cd CoffeeBeansAnimationApp
-open CoffeeBeansAnimationApp.xcodeproj
-```
-
-Pick any iOS simulator and press **⌘R** to run. From the command line:
-
-```sh
-xcodebuild \
-  -project CoffeeBeansAnimationApp.xcodeproj \
-  -scheme CoffeeBeansAnimationApp \
-  -destination 'generic/platform=iOS Simulator' \
-  build
-```
+Floating Beans and the Coffee Shop cards are labeled for VoiceOver.
 
 ## Architecture
 
@@ -92,28 +70,43 @@ source layout, the composition of each demo, the state and animation
 pattern each one uses, the design decisions, known limitations and the test
 status.
 
-## Adding a new animation
+## Build & run
 
-The gallery is driven by the `AnimationDemo` enum, so adding a demo takes
-three steps:
+The app runs on iPhone and iPad with iOS 18.1 or later, and was built with Xcode 26.5.
 
-1. Create `Demos/<DemoName>/<YourView>.swift`.
-2. Add a `case` to `AnimationDemo`, with a `subtitle` and an SF Symbol `symbol`.
-3. Return your view from the `destination` switch.
+```bash
+git clone https://github.com/A-bv/CoffeeBeansAnimationApp.git
+cd CoffeeBeansAnimationApp
+open CoffeeBeansAnimationApp.xcodeproj
+```
 
-`AnimationGalleryView` shows every case through `CaseIterable`, so the list
-needs no editing. The switches are exhaustive, so the compiler flags a new
-case that is missing a subtitle, a symbol or a destination. The project uses
-file-system synchronized folders, so new files need no `project.pbxproj`
-edit.
+Pick any iOS simulator and press **⌘R** to run. From the command line:
 
-## Conventions
+```sh
+xcodebuild \
+  -project CoffeeBeansAnimationApp.xcodeproj \
+  -scheme CoffeeBeansAnimationApp \
+  -destination 'generic/platform=iOS Simulator' \
+  build
+```
 
-- The positions of the beans and of the background circles are stored as
-  **fractions (0...1)** of the container and resolved through
-  `GeometryReader`, so they follow the container size (no `UIScreen.main`).
-  Element sizes and the steam and doughnut offsets are fixed point values.
-- Randomized layouts are built **outside `body`** into a `@State` array, so
-  a re-render does not re-roll them.
-- One folder per demo under `Demos/`. A view used by more than one demo goes
-  in `Shared/`.
+## Tests
+
+- **Unit tests:** the list of demos and a batch of beans.
+- **UI tests:** the gallery navigation, the Reveal Cup button and the VoiceOver elements of Floating Beans and Coffee Shop.
+- **Not tested:** the animations themselves.
+- **CI:** one workflow runs the unit tests and another runs the UI tests, on each push to `main` and each pull request that changes more than the docs.
+
+Run both suites with the command below. Replace `iPhone 17` with a simulator
+that `xcrun simctl list devices available` lists on your Mac:
+
+```sh
+xcodebuild test \
+  -project CoffeeBeansAnimationApp.xcodeproj \
+  -scheme CoffeeBeansAnimationApp \
+  -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+## Author
+
+Built and maintained by [A-bv](https://github.com/A-bv) · [LinkedIn](https://www.linkedin.com/in/bba4).
