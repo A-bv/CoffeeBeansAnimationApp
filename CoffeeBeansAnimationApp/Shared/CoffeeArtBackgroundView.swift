@@ -78,12 +78,14 @@ struct CoffeeArtBackgroundView: View {
                     Circle()
                         .fill(circle.color)
                         .frame(width: circle.size, height: circle.size)
+                        // Scale before positioning, so the circle pulses
+                        // around its own center and stays in place.
+                        .scaleEffect(animate ? circle.targetScale : 1.0, anchor: .center)
                         .position(
                             x: circle.xFraction * geo.size.width,
                             y: circle.yFraction * geo.size.height
                         )
                         .opacity(circle.opacity)
-                        .scaleEffect(animate ? circle.targetScale : 1.0, anchor: .center)
                         .blur(radius: circle.blur)
                         .animation(
                             .easeInOut(duration: circle.duration)
