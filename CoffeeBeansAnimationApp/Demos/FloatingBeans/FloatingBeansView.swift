@@ -51,9 +51,15 @@ struct FloatingBeansView: View {
                         .opacity(bean.opacity)
                         .animation(.easeInOut(duration: bean.speed), value: bean.position)
                         .animation(.easeInOut(duration: bean.speed), value: bean.opacity)
+                        .accessibilityHidden(true)
                 }
             }
             .onTapGesture { scatter() }
+            // VoiceOver gets one button instead of 50 unlabeled images.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Scatter the beans")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { scatter() }
         }
         .ignoresSafeArea()
         .onDisappear {

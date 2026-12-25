@@ -46,6 +46,23 @@ final class GalleryUITests: XCTestCase {
         }
     }
 
+    /// Floating Beans: the demo exposes a "Scatter the beans" button, and
+    /// activating it keeps the demo on screen.
+    @MainActor
+    func testFloatingBeansExposesOneScatterButton() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Floating Beans.")).firstMatch.tap()
+
+        let scatter = app.buttons["Scatter the beans"]
+        XCTAssertTrue(scatter.waitForExistence(timeout: 5))
+        scatter.tap()
+
+        XCTAssertTrue(scatter.exists)
+        XCTAssertTrue(app.navigationBars["Floating Beans"].exists)
+    }
+
     /// Reveal Cup: the button shows the cup, then hides it.
     @MainActor
     func testRevealCupShowsAndHidesTheCup() throws {
