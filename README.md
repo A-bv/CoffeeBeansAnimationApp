@@ -40,35 +40,30 @@ Floating Beans and the Coffee Shop cards are labeled for VoiceOver.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    App["CoffeeApp<br/>@main"] --> Gallery["AnimationGalleryView"]
-    Gallery -- "ForEach(allCases)" --> Registry["AnimationDemo<br/>enum registry"]
-    Registry -- "destination" --> Demos["Demo views"]
-    Demos -- "3 of 6 demos" --> Shared["Shared/<br/>CoffeeArtBackgroundView"]
-```
+The app is a gallery of animation demos: it has no storage, no networking and no third-party library. The code has three parts:
 
-The app opens on `AnimationGalleryView`, which lists every case of the
-`AnimationDemo` enum. Each case carries its title, subtitle, icon and
-destination view, so the enum is the only place that lists the demos.
+- **Gallery** lists the demos and opens the one you tap: one screen, filled from one list in the code. The app's entry point shows it at launch.
+  - e.g. `AnimationGalleryView` shows every case of the `AnimationDemo` enum, and `CoffeeApp` shows the gallery.
+- **Demos** are the animations: each demo that has views of its own keeps them in one folder.
+  - e.g. `Demos/RisingSteam/RisingSteamView.swift`. Coffee Art Background has no folder: it shows the Shared view.
+- **Shared** holds a view that several demos use.
+  - e.g. `CoffeeArtBackgroundView`, the animated background of Coffee Shop, Floating Beans and Coffee Art Background.
 
-State is a local `@State` inside the view that animates. Three of the six
-demos (Coffee Shop, Floating Beans, Coffee Art Background) show the shared
-animated background, which holds its own state. The Coffee Shop cards hold
-none. No data passes between demos.
+Design choices:
 
-Every demo reads the Reduce Motion accessibility setting and stays still, or
-fades instead of moving, when it is on.
+- **One list of demos:** the list gives each demo its title, subtitle, icon and view, so the Gallery shows a new demo with no change to its screen. The compiler refuses a new entry that has no subtitle, no icon or no view.
+  - e.g. a new `case` in `AnimationDemo`, with a branch in `subtitle`, `symbol` and `destination`.
+- **Local state:** each animated view keeps its own state, and no data passes between demos.
+  - e.g. `@State private var showCoffee` in `RevealCupView`.
+- **Random layouts kept in state:** a random layout is built outside the drawing code and kept in the view's state, so a redraw does not move the scene.
+  - e.g. `circles` in `CoffeeArtBackgroundView`, `wisps` in `RisingSteamView` and `sprinkles` in `AnimatedDoughnut` are built once; `beans` in `FloatingBeansView` is built again after each tap.
+- **Positions as fractions:** where elements are spread over the screen, each position is stored as a fraction of the width and height available, so the elements spread over any screen size.
+  - e.g. the beans in `FloatingBeansView` and the circles in `CoffeeArtBackgroundView`. Their sizes are fixed.
+- **Two animation styles:** an animation attached to each element where every element needs its own duration or delay, and an animation wrapped around a state change where the change moves the whole view.
+  - e.g. `.animation(_:value:)` on the circles, the beans and the steam wisps; `withAnimation` in Reveal Cup and on the doughnut.
+- **Reduce Motion:** each animated view reads this iOS accessibility setting. When it is on, a looping animation does not start, and a tapped one fades.
 
-There is no networking, no persistence and no third-party package. Unit
-tests cover the demo list and the bean batch, UI tests cover the gallery
-navigation, and CI runs both on GitHub. The animations
-themselves are not tested.
-
-**[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** has the details: the
-source layout, the composition of each demo, the state and animation
-pattern each one uses, the design decisions, known limitations and the test
-status.
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the details: the source layout, [how to add a demo](docs/ARCHITECTURE.md#navigation-and-the-demo-registry), the composition of each demo, its state and animation, and the known limitations.
 
 ## Build & run
 
