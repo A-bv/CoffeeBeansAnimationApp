@@ -28,7 +28,8 @@ struct CoffeeBeanOption: View {
                     // with shorter/longer copy still end up the same height.
                     .frame(minHeight: 72, alignment: .top)
 
-                Text("\(price, specifier: "%.0f") USD")
+                // Whole US dollars, the same in every region: "$15".
+                Text(price.formatted(.currency(code: "USD").precision(.fractionLength(0)).locale(Locale(identifier: "en_US"))))
                     .foregroundStyle(Color(UIColor.systemGray6))
                     .font(.headline)
                     .padding(.top, 24)

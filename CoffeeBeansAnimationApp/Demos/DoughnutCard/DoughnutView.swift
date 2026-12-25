@@ -129,7 +129,8 @@ struct DoughnutView: View {
                         Text("Decadent doughnut to satisfy your sweet tooth.")
                             .font(.subheadline)
                             .foregroundStyle(.gray)
-                        Text("$5")
+                        // Whole US dollars, the same in every region: "$5".
+                        Text(5.0.formatted(.currency(code: "USD").precision(.fractionLength(0)).locale(Locale(identifier: "en_US"))))
                             .font(.title2)
                             .foregroundStyle(.brown)
                     }
