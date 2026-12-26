@@ -97,8 +97,8 @@ Replace `iPhone 17` with any iPhone simulator listed by `xcrun simctl list devic
 
 **Grade: 1/3.** Some checks done, no full WCAG 2.1 AA review.
 
-- **Works:** the gallery, Floating Beans and the Coffee Shop cards are labeled for VoiceOver, and the looping animations stop with Reduce Motion.
-- **To fix:** in light mode, the titles of Floating Beans and Coffee Art Background are black on dark brown. In Reveal Cup, the white text on brown is too pale, and the button still slides with Reduce Motion.
+- **Works:** VoiceOver labels on the main screens, and no looping or sliding animation with Reduce Motion.
+- **To fix:** in light mode, the small gray text of the gallery is too pale.
 - **Not checked:** VoiceOver on a phone, and large text.
 
 ## Author
