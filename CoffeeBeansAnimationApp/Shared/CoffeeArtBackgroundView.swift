@@ -97,6 +97,9 @@ struct CoffeeArtBackgroundView: View {
             }
         }
         .ignoresSafeArea()
+        // The backdrop is dark brown in light and dark mode, so the title of
+        // the screen that shows it must stay light in both.
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .onAppear {
             // With Reduce Motion the backdrop stays still.
             guard !reduceMotion else { return }
