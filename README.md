@@ -65,9 +65,9 @@ Design choices:
   - e.g. the background circles, the beans and the steam wisps.
 - **`withAnimation`:** wraps a state change that animates the whole view at once.
   - e.g. Reveal Cup and the doughnut.
-- **Concurrency (Swift 6):** the code passes Swift 6's strict concurrency checks. Its one delay runs in a `Task` that is canceled when the user leaves the demo.
+- **Concurrency (Swift 6):** the code passes Swift 6's strict concurrency checks. Its one timed wait runs in a `Task` that is canceled when the user leaves the demo.
   - e.g. the pause between the scatter and the next batch in `FloatingBeansView`.
-- **Reduce Motion:** each animated view reads this iOS accessibility setting. When it is on, a looping animation does not start, and a tapped one fades with no movement.
+- **Reduce Motion:** each animated view reads this iOS accessibility setting. When it is on, a looping animation does not start, and a tapped one fades.
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the details, [how to add a demo](docs/ARCHITECTURE.md#navigation-and-the-demo-registry) and the known limitations.
 
