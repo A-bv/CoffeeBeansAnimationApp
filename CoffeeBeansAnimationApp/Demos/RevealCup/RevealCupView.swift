@@ -23,7 +23,7 @@ struct RevealCupView: View {
                     .font(.headline)
                     .padding()
                     .foregroundStyle(.white)
-                    .background(Color.brown)
+                    .background(Color("Chocolat"))
                     .clipShape(RoundedRectangle(cornerRadius: 8))
             }
 
