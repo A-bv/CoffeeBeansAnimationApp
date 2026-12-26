@@ -1,15 +1,15 @@
 # Coffee Animations
 
-**Six small SwiftUI animation demos on a coffee theme, in one gallery app.**
+**Open six small SwiftUI animations on a coffee theme from one gallery.**
 
+[![CI](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ci.yml)
+[![UI tests](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ui-tests.yml)
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
 ![iOS 18.1+](https://img.shields.io/badge/iOS-18.1%2B-007AFF?logo=apple&logoColor=white)
 ![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-8E44AD)
-[![CI](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ci.yml)
-[![UI tests](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ui-tests.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
-The app opens on a gallery. Each entry opens a full-screen demo.
+The app runs on iPhone and iPad, and each demo opens full screen.
 
 <table>
   <tr>
@@ -28,14 +28,12 @@ The app opens on a gallery. Each entry opens a full-screen demo.
 
 ## Features
 
-| Demo | What it shows |
-|------|---------------|
-| **Coffee Shop** | Animated storefront: pulsing gradient backdrop behind product cards, each drawn as a custom L-shaped card filled with a glass material. |
-| **Floating Beans** | 50 beans at random positions, still until you tap. A tap scatters them with a fade, then a fresh batch spawns in. |
-| **Coffee Art Background** | A looping linear-gradient drift with blurred, gently pulsing coffee-toned circles. |
-| **Rising Steam** | Wisps of steam rise from a cup, swaying and fading out as they climb. |
-| **Reveal Cup** | Button-triggered scale transition revealing a coffee cup. |
-| **Doughnut Card** | A chocolate-glazed doughnut with sprinkles that slowly spins and bobs, above a product card that shows a smaller copy of it. |
+- **Coffee Shop:** glass product cards, in a custom L shape, over a pulsing gradient.
+- **Floating Beans:** a tap scatters 50 beans, then a new batch appears.
+- **Coffee Art Background:** a drifting gradient with blurred, pulsing circles.
+- **Rising Steam:** wisps of steam rise from a cup, sway and fade out.
+- **Reveal Cup:** a button shows and hides a cup, which grows or shrinks.
+- **Doughnut Card:** a glazed doughnut spins and bobs above a product card.
 
 Floating Beans and the Coffee Shop cards are labeled for VoiceOver.
 
@@ -73,40 +71,29 @@ Design choices:
 
 ## Build & run
 
-The app runs on iPhone and iPad with iOS 18.1 or later, and was built with Xcode 26.5.
+Built with Xcode 26.5.
 
-```bash
+```sh
 git clone https://github.com/A-bv/CoffeeBeansAnimationApp.git
 cd CoffeeBeansAnimationApp
 open CoffeeBeansAnimationApp.xcodeproj
 ```
 
-Pick any iOS simulator and press **⌘R** to run. From the command line:
+Press **⌘R** to run the app and **⌘U** to run the tests, or from the terminal:
 
 ```sh
-xcodebuild \
-  -project CoffeeBeansAnimationApp.xcodeproj \
-  -scheme CoffeeBeansAnimationApp \
-  -destination 'generic/platform=iOS Simulator' \
-  build
+xcodebuild test -project CoffeeBeansAnimationApp.xcodeproj -scheme CoffeeBeansAnimationApp \
+  -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
+
+Replace `iPhone 17` with any iPhone simulator listed by `xcrun simctl list devices available`.
 
 ## Tests
 
 - **Unit tests:** the list of demos and a batch of beans.
 - **UI tests:** the gallery navigation, the Reveal Cup button and the VoiceOver elements of Floating Beans and Coffee Shop.
 - **Not tested:** the animations themselves.
-- **CI:** one workflow runs the unit tests and another runs the UI tests, on each push to `main` and each pull request that changes more than the docs.
-
-Run both suites with the command below. Replace `iPhone 17` with a simulator
-that `xcrun simctl list devices available` lists on your Mac:
-
-```sh
-xcodebuild test \
-  -project CoffeeBeansAnimationApp.xcodeproj \
-  -scheme CoffeeBeansAnimationApp \
-  -destination 'platform=iOS Simulator,name=iPhone 17'
-```
+- **CI:** GitHub Actions runs the unit tests and the UI tests on every push to `main` and every pull request that changes more than the docs.
 
 ## Author
 
