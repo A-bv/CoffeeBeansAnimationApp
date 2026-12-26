@@ -13,6 +13,9 @@ struct CoffeeShopView: View {
             CoffeeArtBackgroundView()
             CoffeeChoiceView()
         }
+        // The background is dark brown in light and dark mode, so the title
+        // must stay light in both.
+        .toolbarColorScheme(.dark, for: .navigationBar)
     }
 }
 
