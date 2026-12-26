@@ -35,7 +35,9 @@ The app runs on iPhone and iPad, and each demo opens full screen.
 - **Reveal Cup:** a button shows and hides a cup, which grows or shrinks.
 - **Doughnut Card:** a glazed doughnut spins and bobs above a product card.
 
-Floating Beans and the Coffee Shop cards are labeled for VoiceOver.
+## Interface
+
+- **Accessibility:** not reviewed against WCAG 2.1 AA. The gallery, Floating Beans and the Coffee Shop cards are labeled for VoiceOver, and the looping animations stop with Reduce Motion. Known limit: in dark mode, the text on the Coffee Shop cards is hard to read. Large text was not checked.
 
 ## Architecture
 
