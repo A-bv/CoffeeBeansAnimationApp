@@ -35,10 +35,6 @@ The app runs on iPhone and iPad, and each demo opens full screen.
 - **Reveal Cup:** a button shows and hides a cup, which grows or shrinks.
 - **Doughnut Card:** a glazed doughnut spins and bobs above a product card.
 
-## Interface
-
-- **Accessibility:** not reviewed against WCAG 2.1 AA. The gallery, Floating Beans and the Coffee Shop cards are labeled for VoiceOver, and the looping animations stop with Reduce Motion. Known limit: in dark mode, the text on the Coffee Shop cards is hard to read. Large text was not checked.
-
 ## Architecture
 
 The app is built from SwiftUI views: it has no ViewModel, no storage, no networking and no third-party library. The code has three parts:
@@ -96,6 +92,14 @@ Replace `iPhone 17` with any iPhone simulator listed by `xcrun simctl list devic
 - **UI tests:** the gallery navigation, the Reveal Cup button and the VoiceOver elements of Floating Beans and Coffee Shop.
 - **Not tested:** the animations themselves.
 - **CI:** GitHub Actions runs the unit tests and the UI tests on every push to `main` and every pull request that changes more than the docs.
+
+## Accessibility
+
+**Grade: 1/3.** Some checks done, no full WCAG 2.1 AA review.
+
+- **Works:** the gallery, Floating Beans and the Coffee Shop cards are labeled for VoiceOver, and the looping animations stop with Reduce Motion.
+- **To fix:** in light mode, the titles of Floating Beans and Coffee Art Background are black on dark brown. In Reveal Cup, the white text on brown is too pale, and the button still slides with Reduce Motion.
+- **Not checked:** VoiceOver on a phone, and large text.
 
 ## Author
 
