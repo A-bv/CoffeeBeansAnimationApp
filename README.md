@@ -41,30 +41,35 @@ Floating Beans and the Coffee Shop cards are labeled for VoiceOver.
 
 ## Architecture
 
-The app is a gallery of animation demos: it has no storage, no networking and no third-party library. The code has three parts:
+The app is built from SwiftUI views: it has no ViewModel, no storage, no networking and no third-party library. The code has three parts:
 
-- **Gallery** lists the demos and opens the one you tap: one screen, filled from one list in the code. The app's entry point shows it at launch.
-  - e.g. `AnimationGalleryView` shows every case of the `AnimationDemo` enum, and `CoffeeApp` shows the gallery.
-- **Demos** are the animations: each demo that has views of its own keeps them in one folder.
+- **Gallery** lists the demos and opens the one the user taps.
+  - e.g. `AnimationGalleryView`, which `CoffeeApp` shows at launch.
+- **Demos** hold each demo's own views, in a folder named after the demo.
   - e.g. `Demos/RisingSteam/RisingSteamView.swift`. Coffee Art Background has no folder: it shows the Shared view.
 - **Shared** holds a view that several demos use.
   - e.g. `CoffeeArtBackgroundView`, the animated background of Coffee Shop, Floating Beans and Coffee Art Background.
 
 Design choices:
 
-- **One list of demos:** the list gives each demo its title, subtitle, icon and view, so the Gallery shows a new demo with no change to its screen. The compiler refuses a new entry that has no subtitle, no icon or no view.
-  - e.g. a new `case` in `AnimationDemo`, with a branch in `subtitle`, `symbol` and `destination`.
-- **Local state:** each animated view keeps its own state, and no data passes between demos.
-  - e.g. `@State private var showCoffee` in `RevealCupView`.
-- **Random layouts kept in state:** a random layout is built outside the drawing code and kept in the view's state, so a redraw does not move the scene.
-  - e.g. `circles` in `CoffeeArtBackgroundView`, `wisps` in `RisingSteamView` and `sprinkles` in `AnimatedDoughnut` are built once; `beans` in `FloatingBeansView` is built again after each tap.
-- **Positions as fractions:** where elements are spread over the screen, each position is stored as a fraction of the width and height available, so the elements spread over any screen size.
-  - e.g. the beans in `FloatingBeansView` and the circles in `CoffeeArtBackgroundView`. Their sizes are fixed.
-- **Two animation styles:** an animation attached to each element where every element needs its own duration or delay, and an animation wrapped around a state change where the change moves the whole view.
-  - e.g. `.animation(_:value:)` on the circles, the beans and the steam wisps; `withAnimation` in Reveal Cup and on the doughnut.
-- **Reduce Motion:** each animated view reads this iOS accessibility setting. When it is on, a looping animation does not start, and a tapped one fades.
+- **One list of demos:** one list gives each demo its title, subtitle, icon and view, so a new entry adds the demo to the Gallery. The compiler refuses an entry with no subtitle, no icon or no view.
+  - e.g. a `case` of `AnimationDemo`, with a branch in `subtitle`, `symbol` and `destination`.
+- **Navigation:** a `NavigationLink` opens each demo, inside a `NavigationStack`.
+- **Local state:** each animated view keeps its state in `@State`, and no data passes between demos.
+  - e.g. `showCoffee` in `RevealCupView`.
+- **Random layouts:** a scene's random values are kept in the view's state, so a redraw does not move its elements.
+  - e.g. `wisps` in `RisingSteamView`, `sprinkles` in `AnimatedDoughnut`.
+- **Positions as fractions:** scattered elements store their position as a fraction of the available width and height, so they spread over any screen size.
+  - e.g. the beans and the background circles, whose sizes do not depend on the screen.
+- **`.animation(_:value:)`:** animates each element that needs its own duration or delay.
+  - e.g. the background circles, the beans and the steam wisps.
+- **`withAnimation`:** wraps a state change that animates the whole view at once.
+  - e.g. Reveal Cup and the doughnut.
+- **Concurrency (Swift 6):** the code passes Swift 6's strict concurrency checks. Its one delay runs in a `Task` that is canceled when the user leaves the demo.
+  - e.g. the pause between the scatter and the next batch in `FloatingBeansView`.
+- **Reduce Motion:** each animated view reads this iOS accessibility setting. When it is on, a looping animation does not start, and a tapped one fades with no movement.
 
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the details: the source layout, [how to add a demo](docs/ARCHITECTURE.md#navigation-and-the-demo-registry), the composition of each demo, its state and animation, and the known limitations.
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the details, [how to add a demo](docs/ARCHITECTURE.md#navigation-and-the-demo-registry) and the known limitations.
 
 ## Build & run
 
