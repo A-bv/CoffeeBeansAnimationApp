@@ -13,16 +13,21 @@ struct CoffeeBeanOption: View {
     var price: Double
     var imageName: String
 
+    // Fixed light grays: the background is dark brown in light and dark mode,
+    // so the text must not follow the system appearance.
+    private static let primaryText = Color(white: 0.95)
+    private static let secondaryText = Color(white: 0.9)
+
     var body: some View {
         ZStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(name)
                     .font(.headline)
-                    .foregroundStyle(Color(UIColor.systemGray6))
+                    .foregroundStyle(Self.primaryText)
                     .padding(.top, 50)
                 Text(description)
                     .font(.subheadline)
-                    .foregroundStyle(Color(UIColor.systemGray4))
+                    .foregroundStyle(Self.secondaryText)
                     .padding(.top, 5)
                     // Reserve a consistent block for the description so cards
                     // with shorter/longer copy still end up the same height.
@@ -30,7 +35,7 @@ struct CoffeeBeanOption: View {
 
                 // Whole US dollars, the same in every region: "$15".
                 Text(price.formatted(.currency(code: "USD").precision(.fractionLength(0)).locale(Locale(identifier: "en_US"))))
-                    .foregroundStyle(Color(UIColor.systemGray6))
+                    .foregroundStyle(Self.primaryText)
                     .font(.headline)
                     .padding(.top, 24)
             }
