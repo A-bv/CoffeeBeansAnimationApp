@@ -15,7 +15,9 @@ struct RevealCupView: View {
     var body: some View {
         VStack {
             Button {
-                withAnimation {
+                // With Reduce Motion the button jumps to its place instead of
+                // sliding.
+                withAnimation(reduceMotion ? nil : .default) {
                     showCoffee.toggle()
                 }
             } label: {
@@ -34,8 +36,9 @@ struct RevealCupView: View {
                     .frame(width: 100, height: 100)
                     .foregroundStyle(.brown)
                     .padding()
-                    // With Reduce Motion the cup fades instead of scaling.
-                    .transition(reduceMotion ? .opacity : .scale)
+                    // With Reduce Motion the cup fades instead of scaling. The
+                    // fade has its own animation, as the tap has none.
+                    .transition(reduceMotion ? .opacity.animation(.default) : .scale)
             }
         }
         .padding()

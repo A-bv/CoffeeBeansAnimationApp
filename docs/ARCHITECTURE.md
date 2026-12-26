@@ -146,7 +146,7 @@ The app has no view model, no environment object and no `@Binding`.
 | `CoffeeArtBackgroundView` | `circles` (30, built once), `animate`, gradient start/end points | `animate` and the gradient points are flipped in `onAppear`. Each circle has its own `.animation(.easeInOut(duration:).repeatForever(autoreverses: true).delay(_:), value: animate)`, so the circles pulse out of phase. `scaleEffect` comes before `position`, so each circle pulses around its own center and stays in place. The gradient drifts with `.linear(duration: 30).repeatForever(autoreverses: true)`. |
 | `FloatingBeansView` | `beans` (50, rebuilt after each tap), `respawn` (the pending respawn `Task`) | The beans do not move until a tap. A tap changes every bean's position and opacity. Each bean's own `.animation(.easeInOut(duration: bean.speed), value:)` animates the change over 0.5 to 2.0 s. A `Task` sleeps for the slowest bean's duration, then replaces the array with a new batch. A tap while that task is pending is ignored, and `onDisappear` cancels it. |
 | `RisingSteamView` | `wisps` (7, built once), `animate` | `animate` is set in `onAppear`. Each wisp uses `.easeOut(duration:).repeatForever(autoreverses: false)` with a delay of `index × 0.35 s`, so the wisps rise one after another and restart from the cup. |
-| `RevealCupView` | `showCoffee` | `withAnimation { showCoffee.toggle() }` inserts or removes the cup, which uses `.transition(.scale)`, or `.opacity` with Reduce Motion. |
+| `RevealCupView` | `showCoffee` | `withAnimation` around `showCoffee.toggle()` inserts or removes the cup, which uses `.transition(.scale)`. With Reduce Motion the tap has no animation, and the cup's `.opacity` transition has its own. |
 | `AnimatedDoughnut` | `sprinkles` (14, built once), `spin`, `bob` | Two `withAnimation` calls in `onAppear`: a 14 s linear spin and a 2.2 s ease-in-out bob that reverses. `DoughnutShape` adds two concentric ellipses, and `AnimatedDoughnut` fills it with `FillStyle(eoFill: true)` to cut the hole. |
 | `CoffeeShopView`, `CoffeeChoiceView`, `CoffeeBeanOption`, `LShape`, `DoughnutView` | none | Static layout. In Coffee Shop the motion comes from the background behind the cards. Each card's backdrop is an `LShape` filled with `.ultraThinMaterial` at 30 % opacity. |
 
@@ -194,11 +194,12 @@ the setting is on:
 | `CoffeeArtBackgroundView` | `onAppear` changes nothing, so the gradient and the circles stay still. This also covers Coffee Shop and the Floating Beans backdrop. |
 | `FloatingBeansView` | A tap fades the beans out without moving them, then the new batch appears. |
 | `RisingSteamView` | `animate` stays `false`, so the wisps stay still above the cup. |
-| `RevealCupView` | The cup uses `.transition(.opacity)` instead of `.scale`. |
+| `RevealCupView` | The cup fades instead of scaling, and the button changes place at once instead of sliding. |
 | `AnimatedDoughnut` | `onAppear` changes nothing, so the doughnut neither spins nor bobs. |
 
-Checked on the simulator for Rising Steam only (two screenshots 2 s apart are
-identical). The other four are read from the code.
+Checked on the simulator for Rising Steam (two screenshots 2 s apart are
+identical) and Reveal Cup (a recording read frame by frame). The other three
+are read from the code.
 
 ## Known limitations
 
