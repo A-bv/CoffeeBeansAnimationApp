@@ -29,6 +29,7 @@ struct CoffeeChoiceView: View {
             Text("Best choice")
                 .foregroundStyle(Color.white)
                 .font(.system(.title3, design: .rounded, weight: .semibold))
+                .accessibilityAddTraits(.isHeader)
                 .padding()
 
             cards {

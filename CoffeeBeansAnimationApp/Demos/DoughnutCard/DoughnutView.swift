@@ -133,6 +133,7 @@ struct DoughnutView: View {
             VStack(alignment: .leading) {
                 Text("Gift of flavor")
                     .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
                     .padding(.bottom, 4)
 
                 HStack {
