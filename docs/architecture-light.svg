@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 820" width="920" height="820" role="img" aria-labelledby="title desc">
+  <title id="title">Coffee Animations architecture</title>
+  <desc id="desc">How the app is built, one block per part, with arrows from each part to the parts it uses. When the app starts, the App starts the Gallery. The Gallery reads the Demo list, which creates the Demos. Demos reuse the Shared views and show the Assets.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .band { fill: #f3f5f8; }
+    .card { fill: #ffffff; stroke: #dfe3e8; stroke-width: 1; }
+    .layer { font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0969da; letter-spacing: 0.1em; }
+    .sub { font: italic 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #6e7781; }
+    .nm { font: 600 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+    .ds { font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #424a53; }
+    .k { font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: 0.06em; }
+    .kb { fill: #0969da; } .kp { fill: #8250df; } .kg { fill: #1a7f37; } .ko { fill: #bc4c00; } .kn { fill: #6e7781; }
+    .tn { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #59636e; }
+    .lg { font: 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+    .link { stroke-width: 1.7; fill: none; stroke-linecap: round; }
+    .start { stroke: #ffffff; stroke-width: 1.4; }
+    .go { fill: #1f2328; }
+    .go-t { font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #ffffff; letter-spacing: 0.06em; }
+    .pill { fill-opacity: 0.11; }
+    .p-kb { fill: #0969da; } .p-kp { fill: #8250df; } .p-kg { fill: #1a7f37; } .p-ko { fill: #bc4c00; } .p-kn { fill: #8c959f; }
+
+    .dash { stroke-dasharray: 7 3; }
+    .hl { font: 700 19px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+    .story { font: 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+    .lbl { font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .lbl-bg { fill: #ffffff; }
+    .store-top { fill: #f6f8fa; stroke: #dfe3e8; stroke-width: 1; }
+    .link.c0 { stroke: #0b7f86; } .h-c0 { fill: #0b7f86; } .t-c0 { fill: #0b7f86; } .link.c2 { stroke: #6b7a0f; } .h-c2 { fill: #6b7a0f; } .t-c2 { fill: #6b7a0f; } .link.c3 { stroke: #c2359b; } .h-c3 { fill: #c2359b; } .t-c3 { fill: #c2359b; } .link.c6 { stroke: #5746af; } .h-c6 { fill: #5746af; } .t-c6 { fill: #5746af; }
+  </style>
+  <defs><marker id="a-c0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c0" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c2" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c3" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c6" d="M0,0 L10,5 L0,10 z"/></marker><filter id="sh" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0" dy="1" stdDeviation="1.6" flood-color="#1f2328" flood-opacity="0.07"/></filter></defs>
+  <rect class="bg" x="0" y="0" width="920" height="820"/>
+  <text class="hl" x="16" y="38">Coffee Animations · Native iOS app · View-based architecture</text>
+  <text class="story" x="16" y="62">The app is split into parts, each with its own job.</text>
+  <path class="link c3" d="M16,98 L64,98" marker-end="url(#a-c3)"/><text class="lg" x="74" y="102">A uses B, in the color of A's card</text>
+  <path class="link dash c2" d="M318,98 L366,98" marker-end="url(#a-c2)"/><text class="lg" x="376" y="102">A sets up B when the app starts</text>
+  <rect class="pill p-kb" x="16.0" y="114.5" width="50.5" height="16" rx="8"/><text class="k kb" x="23.0" y="126" textLength="36.5">FILES</text><text class="lg" x="74.5" y="126">the app's own code</text>
+  <rect class="pill p-kb" x="318.0" y="114.5" width="57.6" height="16" rx="8"/><text class="k kb" x="325.0" y="126" textLength="43.6">FOLDER</text><text class="lg" x="383.6" y="126">a folder of the app's files</text>
+  <rect class="pill p-kp" x="618.0" y="114.5" width="78.9" height="16" rx="8"/><text class="k kp" x="625.0" y="126" textLength="64.9">FRAMEWORK</text><text class="lg" x="704.9" y="126">imported code that calls the app</text>
+  <rect class="pill p-ko" x="16.0" y="138.5" width="71.8" height="16" rx="8"/><text class="k ko" x="23.0" y="150" textLength="57.8">LANGUAGE</text><text class="lg" x="95.8" y="150">the language of the code</text>
+  <rect class="pill p-kg" x="318.0" y="138.5" width="43.4" height="16" rx="8"/><text class="k kg" x="325.0" y="150" textLength="29.4">TOOL</text><text class="lg" x="369.4" y="150">builds and runs the app</text>
+  <rect class="band" x="16" y="184" width="340" height="120" rx="14"/>
+  <text class="layer" x="32" y="206">ENTRY</text>
+  <text class="sub" x="95.0" y="206">starts the app</text>
+  <rect class="band" x="16" y="344" width="340" height="264" rx="14"/>
+  <text class="layer" x="32" y="366">GALLERY</text>
+  <text class="sub" x="115.4" y="366">where the user picks a demo</text>
+  <rect class="band" x="560" y="184" width="340" height="120" rx="14"/>
+  <text class="layer" x="576" y="206">SHARED</text>
+  <text class="sub" x="649.2" y="206">used by several demos</text>
+  <rect class="band" x="560" y="344" width="340" height="140" rx="14"/>
+  <text class="layer" x="576" y="366">DEMOS</text>
+  <text class="sub" x="639.0" y="366">the animations</text>
+  <rect class="band" x="560" y="524" width="340" height="120" rx="14"/>
+  <text class="layer" x="576" y="546">BUILT-IN CONTENT</text>
+  <text class="sub" x="751.2" y="546">shipped in the app</text>
+  <rect class="card" x="24" y="218" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <rect class="h-c2" x="24" y="221" width="4" height="70" rx="2"/>
+  <text class="nm" x="40" y="240">App</text>
+  <rect class="go" x="284" y="226" width="54" height="18" rx="9"/><text class="go-t" x="311" y="238.8" text-anchor="middle" textLength="36">START</text>
+  <text class="ds" x="40" y="260">Shows the app's first screen.</text>
+  <rect class="pill p-kb" x="40" y="269.5" width="50.5" height="16" rx="8"/><text class="k kb" x="47" y="281" textLength="36.5">FILES</text><text class="tn" x="98.5" y="281">NameApp.swift</text>
+  <rect class="card" x="24" y="378" width="324" height="96" rx="10" filter="url(#sh)"/>
+  <rect class="h-c3" x="24" y="381" width="4" height="90" rx="2"/>
+  <text class="nm" x="40" y="400">Gallery</text>
+  <text class="ds" x="40" y="420">Lists the demos and opens the chosen one.</text>
+  <rect class="pill p-kb" x="40" y="429.5" width="50.5" height="16" rx="8"/><text class="k kb" x="47" y="441" textLength="36.5">FILES</text><text class="tn" x="98.5" y="441">Gallery/NameView.swift</text>
+  <rect class="pill p-kp" x="40" y="449.5" width="78.9" height="16" rx="8"/><text class="k kp" x="47" y="461" textLength="64.9">FRAMEWORK</text><text class="tn" x="126.9" y="461">SwiftUI</text>
+  <rect class="card" x="24" y="522" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <rect class="h-c6" x="24" y="525" width="4" height="70" rx="2"/>
+  <text class="nm" x="40" y="544">Demo list</text>
+  <text class="ds" x="40" y="564">Gives each demo its title, icon and screen.</text>
+  <rect class="pill p-kb" x="40" y="573.5" width="50.5" height="16" rx="8"/><text class="k kb" x="47" y="585" textLength="36.5">FILES</text><text class="tn" x="98.5" y="585">Gallery/NameDemo.swift</text>
+  <rect class="card" x="568" y="218" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <text class="nm" x="584" y="240">Shared views</text>
+  <text class="ds" x="584" y="260">Draw the pieces that several demos reuse.</text>
+  <rect class="pill p-kb" x="584" y="269.5" width="50.5" height="16" rx="8"/><text class="k kb" x="591" y="281" textLength="36.5">FILES</text><text class="tn" x="642.5" y="281">Shared/NameView.swift</text>
+  <rect class="card" x="568" y="378" width="324" height="96" rx="10" filter="url(#sh)"/>
+  <rect class="h-c0" x="568" y="381" width="4" height="90" rx="2"/>
+  <text class="nm" x="584" y="400">Demos</text>
+  <text class="ds" x="584" y="420">Each one shows an animation, full screen.</text>
+  <rect class="pill p-kb" x="584" y="429.5" width="50.5" height="16" rx="8"/><text class="k kb" x="591" y="441" textLength="36.5">FILES</text><text class="tn" x="642.5" y="441">Demos/*/NameView.swift</text>
+  <rect class="pill p-kp" x="584" y="449.5" width="78.9" height="16" rx="8"/><text class="k kp" x="591" y="461" textLength="64.9">FRAMEWORK</text><text class="tn" x="670.9" y="461">SwiftUI</text>
+  <rect class="card" x="568" y="558" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <text class="nm" x="584" y="580">Assets</text>
+  <text class="ds" x="584" y="600">Hold pictures and colors.</text>
+  <rect class="pill p-kb" x="584" y="609.5" width="57.6" height="16" rx="8"/><text class="k kb" x="591" y="621" textLength="43.6">FOLDER</text><text class="tn" x="649.6" y="621">Assets.xcassets</text>
+  <path class="link dash c2" d="M299.4,294.0 L299.4,314.0 M299.4,334.0 L299.4,378.0" marker-end="url(#a-c2)"/><circle class="start h-c2" cx="299.4" cy="294.0" r="3.2"/>
+  <path class="link c3" d="M186.0,474.0 L186.0,488.0 M186.0,508.0 L186.0,522.0" marker-end="url(#a-c3)"/><circle class="start h-c3" cx="186.0" cy="474.0" r="3.2"/>
+  <path class="link c6" d="M348.0,560.0 L366.0,560.0 C421.2,560.0 458.0,537.2 458.0,503.0 L458.0,503.0 M458.0,483.0 L458.0,483.0 C458.0,448.8 494.8,426.0 550.0,426.0 L568.0,426.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="348.0" cy="560.0" r="3.2"/>
+  <path class="link c0" d="M866.1,378.0 L866.1,334.0 M866.1,314.0 L866.1,294.0" marker-end="url(#a-c0)"/><circle class="start h-c0" cx="866.1" cy="378.0" r="3.2"/>
+  <path class="link c0" d="M866.1,474.0 L866.1,494.0 M866.1,514.0 L866.1,558.0" marker-end="url(#a-c0)"/><circle class="start h-c0" cx="866.1" cy="474.0" r="3.2"/>
+  <text class="lbl t-c2" x="299.4" y="327.6" text-anchor="middle">starts</text>
+  <text class="lbl t-c3" x="186.0" y="501.6" text-anchor="middle">reads</text>
+  <rect class="lbl-bg" x="432.0" y="483.0" width="52.0" height="20.0"/><text class="lbl t-c6" x="458.0" y="496.6" text-anchor="middle">creates</text>
+  <text class="lbl t-c0" x="866.1" y="327.6" text-anchor="middle">reuse</text>
+  <text class="lbl t-c0" x="866.1" y="507.6" text-anchor="middle">show</text>
+  <rect class="band" x="16" y="684" width="888" height="120" rx="14"/>
+  <text class="layer" x="32" y="706">PLATFORM</text>
+  <text class="sub" x="125.6" y="706">what everything above is written in and runs on</text>
+  <rect class="card" x="24.0" y="718" width="282.7" height="76" rx="10" filter="url(#sh)"/>
+  <text class="nm" x="40.0" y="740">Language</text>
+  <text class="ds" x="40.0" y="760">All the code is Swift 6.</text>
+  <rect class="pill p-ko" x="40.0" y="769.5" width="71.8" height="16" rx="8"/><text class="k ko" x="47.0" y="781" textLength="57.8">LANGUAGE</text><text class="tn" x="119.8" y="781">Swift</text>
+  <rect class="card" x="318.7" y="718" width="282.7" height="76" rx="10" filter="url(#sh)"/>
+  <text class="nm" x="334.7" y="740">SwiftUI</text>
+  <text class="ds" x="334.7" y="760">Builds the app's screens.</text>
+  <rect class="pill p-kp" x="334.7" y="769.5" width="78.9" height="16" rx="8"/><text class="k kp" x="341.7" y="781" textLength="64.9">FRAMEWORK</text><text class="tn" x="421.6" y="781">SwiftUI</text>
+  <rect class="card" x="613.3" y="718" width="282.7" height="76" rx="10" filter="url(#sh)"/>
+  <text class="nm" x="629.3" y="740">Xcode</text>
+  <text class="ds" x="629.3" y="760">Builds, runs and tests the app.</text>
+  <rect class="pill p-kg" x="629.3" y="769.5" width="43.4" height="16" rx="8"/><text class="k kg" x="636.3" y="781" textLength="29.4">TOOL</text><text class="tn" x="680.7" y="781">Xcode</text>
+</svg>

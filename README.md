@@ -30,35 +30,82 @@ The app opens on a gallery, and each animation plays full screen on iPhone and i
 
 ## Architecture
 
-The app is built from SwiftUI views: it has no ViewModel, no storage, no networking and no third-party library. The code has three parts:
+The app has a view-based architecture.
 
-- **Gallery** lists the demos and opens the one the user taps.
-  - e.g. `AnimationGalleryView`, which `CoffeeApp` shows at launch.
-- **Demos** hold each demo's own views, in a folder named after the demo.
-  - e.g. `Demos/RisingSteam/RisingSteamView.swift`. Coffee Art Background has no folder: it shows the Shared view.
-- **Shared** holds a view that several demos use.
-  - e.g. `CoffeeArtBackgroundView`, the animated background of Coffee Shop, Floating Beans and Coffee Art Background.
+<p align="center">
+  <a href="docs/architecture-dark.png">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
+      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App starts the Gallery. The Gallery reads the Demo list, which creates the Demos. Demos reuse the Shared views and show the Assets.">
+    </picture>
+  </a>
+  <br>
+  <sub>Full size: <a href="docs/architecture-light.png">light</a> · <a href="docs/architecture-dark.png">dark</a></sub>
+</p>
 
-Design choices:
+Each screen is made only of **views** (what the user sees), which keep their own values, e.g. whether the cup is shown.
 
-- **One list of demos:** one list gives each demo its title, subtitle, icon and view, so a new entry adds the demo to the Gallery. The compiler refuses an entry with no subtitle, no icon or no view.
-  - e.g. a `case` of `AnimationDemo`, with a branch in `subtitle`, `symbol` and `destination`.
-- **Navigation:** a `NavigationLink` opens each demo, inside a `NavigationStack`.
-- **Local state:** each animated view keeps its state in `@State`, and no data passes between demos.
-  - e.g. `showCoffee` in `RevealCupView`.
-- **Random layouts:** a scene's random values are kept in the view's state, so a redraw does not move its elements.
-  - e.g. `wisps` in `RisingSteamView`, `sprinkles` in `AnimatedDoughnut`.
-- **Positions as fractions:** scattered elements store their position as a fraction of the available width and height, so they spread over any screen size.
-  - e.g. the beans and the background circles, whose sizes do not depend on the screen.
-- **`.animation(_:value:)`:** animates each element that needs its own duration or delay.
-  - e.g. the background circles, the beans and the steam wisps.
-- **`withAnimation`:** wraps a state change that animates the whole view at once.
-  - e.g. Reveal Cup and the doughnut.
-- **Concurrency (Swift 6):** the code passes Swift 6's strict concurrency checks. Its one timed wait runs in a `Task` that is canceled when the user leaves the demo.
-  - e.g. the pause between the scatter and the next batch in `FloatingBeansView`.
-- **Reduce Motion:** each animated view reads this iOS accessibility setting. When it is on, a looping animation does not start, and a tapped one fades.
+<details>
+<summary><b>Built with</b></summary>
 
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the details, [how to add a demo](docs/ARCHITECTURE.md#navigation-and-the-demo-registry) and the known limitations.
+| Part | Name | Used for | From |
+| --- | --- | --- | --- |
+| Gallery, Demos | [SF Symbols](https://developer.apple.com/sf-symbols/) | the icons and the cup of coffee | Apple |
+| Gallery, Demos | [UIKit](https://developer.apple.com/documentation/uikit) | the system's background colors | Apple |
+
+</details>
+
+<details>
+<summary><b>Architecture alternatives</b></summary>
+
+- **MVVM:** moves the logic behind each screen into a ViewModel, but these screens have almost none.
+- **MVC:** made for view controllers, which SwiftUI doesn't have.
+- **TCA** (The Composable Architecture): one store for the whole app, but the demos share no data.
+- **One package per demo:** each demo could go into another app, but most are a single file, too small for a package.
+
+</details>
+
+<details>
+<summary><b>Example workflow: scattering the beans</b></summary>
+
+1. The **App** opens the **Gallery**, which shows every demo of the **Demo list**.
+2. The user taps "Floating Beans". The **Gallery** opens the screen that the **Demo list** creates.
+3. The **Demo** shows 50 beans, over the moving background of the **Shared views**.
+4. The user taps the screen. The **Demo** gives each bean a new place.
+5. SwiftUI moves the beans there while they fade out.
+6. The **Demo** shows a new batch of beans.
+
+</details>
+
+See [how to add a demo](docs/ARCHITECTURE.md#navigation-and-the-demo-registry) and the [known limitations](docs/ARCHITECTURE.md#known-limitations).
+
+## Technical choices
+
+### Animations
+
+SwiftUI animates a change only when the code asks for it, in one of two ways:
+
+- **`.animation(_:value:)`:** gives each element its own speed or delay, e.g. every bean.
+- **`withAnimation`:** animates everything that one change touches, e.g. showing the cup.
+
+### Random layouts
+
+Most demos place their elements at random, e.g. the beans.
+
+- **How:** the random values are kept in `@State`, not picked again at each redraw. A place can be a share of the screen, e.g. a bean halfway across.
+- **Why:** nothing jumps when SwiftUI redraws the screen, and the beans spread over any screen size.
+
+### Reduce Motion
+
+An iPhone setting for people whom moving screens make unwell.
+
+- **How:** each animation reads the setting. The looping ones stay still, and the others only fade.
+- **Why:** everyone can open every demo.
+
+### Concurrency
+
+- **`Task`:** waits without freezing the screen, e.g. until the beans have faded. It stops when the user leaves the demo.
+- **Swift 6:** the compiler rejects code where two threads could change the same data at once.
 
 ## Tests
 
