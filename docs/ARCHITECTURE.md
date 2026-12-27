@@ -1,235 +1,109 @@
 # Architecture
 
-Coffee Animations is a SwiftUI app with one app target, no third-party
-dependencies, no networking and no persistence. It is a gallery of
-independent animation demos. This document explains how the pieces fit
-together, the patterns each demo uses, and the trade-offs that were made.
+The [README](../README.md#architecture) shows the diagram and explains the
+technical choices. This document adds what is needed to change the code: where
+each file goes, how to add a demo, how each animation works and what is not
+covered.
 
-- [Overview](#overview)
 - [Source layout](#source-layout)
 - [Navigation and the demo registry](#navigation-and-the-demo-registry)
-- [Composition](#composition)
-- [State and animation patterns](#state-and-animation-patterns)
-- [Design decisions](#design-decisions)
+- [How each animation works](#how-each-animation-works)
 - [Reduce Motion](#reduce-motion)
 - [Known limitations](#known-limitations)
 - [Testing](#testing)
-
-## Overview
-
-```mermaid
-flowchart LR
-    App["CoffeeApp<br/>@main"] --> Gallery["AnimationGalleryView<br/>NavigationStack + list"]
-    Gallery -- "ForEach(allCases)" --> Registry["AnimationDemo<br/>enum registry"]
-    Registry -- "destination" --> Demos["Demo views<br/>(one per case)"]
-    Demos -- "3 of 6 demos" --> Shared["Shared components<br/>CoffeeArtBackgroundView"]
-```
-
-1. `CoffeeApp` opens one `WindowGroup` that shows `AnimationGalleryView`.
-2. `AnimationGalleryView` lists every `AnimationDemo` case as a card inside a
-   `NavigationStack`.
-3. Tapping a card pushes the view that `AnimationDemo.destination` returns
-   for that case.
-
-State is a local `@State` inside the view that animates, including the
-shared background. No data passes between demos.
 
 ## Source layout
 
 ```
 CoffeeBeansAnimationApp/
-├── CoffeeApp.swift                     # @main entry point → AnimationGalleryView
+├── CoffeeApp.swift                     # @main entry point
 ├── Gallery/
 │   ├── AnimationDemo.swift             # Demo registry: title, subtitle, icon, destination
-│   └── AnimationGalleryView.swift      # Gallery list + private GalleryCard row
+│   └── AnimationGalleryView.swift      # Gallery list and its cards
 ├── Demos/
 │   ├── CoffeeShop/
-│   │   ├── CoffeeShopView.swift        # Demo root: background + CoffeeChoiceView
-│   │   ├── CoffeeChoiceView.swift      # "Best choice" header + two product cards
+│   │   ├── CoffeeShopView.swift        # Background + CoffeeChoiceView
+│   │   ├── CoffeeChoiceView.swift      # "Best choice" title + two product cards
 │   │   ├── CoffeeBeanOption.swift      # One glass product card
 │   │   └── LShape.swift                # Custom Shape behind each card
 │   ├── FloatingBeans/
-│   │   └── FloatingBeansView.swift     # 50 beans, tap to scatter and respawn
+│   │   ├── BeanBatch.swift             # The 50 beans, and what a tap does to them
+│   │   └── FloatingBeansView.swift     # Draws the beans and waits for the next batch
 │   ├── RisingSteam/
 │   │   └── RisingSteamView.swift       # Looping steam wisps above a cup
 │   ├── RevealCup/
-│   │   └── RevealCupView.swift         # Button + scale transition
+│   │   └── RevealCupView.swift         # Button that shows and hides a cup
 │   └── DoughnutCard/
 │       └── DoughnutView.swift          # DoughnutShape, AnimatedDoughnut, DoughnutView
 ├── Shared/
-│   └── CoffeeArtBackgroundView.swift   # Animated backdrop, reused by 3 demos
-├── Assets.xcassets                     # clearBean, beansGlassNoB, Chocolat color
-└── Preview Content/
-CoffeeBeansAnimationAppTests/           # Unit tests: AnimationDemo, bean batch
-CoffeeBeansAnimationAppUITests/         # UI tests: gallery, Floating Beans, Coffee Shop, Reveal Cup
-.github/workflows/                      # CI, described in the README's Tests section
-docs/
-├── ARCHITECTURE.md                     # This file
-└── previews/                           # README GIFs (simulator recordings) + recording scripts
+│   └── CoffeeArtBackgroundView.swift   # Animated background, used by 3 demos
+└── Assets.xcassets                     # Pictures and the Chocolat color
 ```
 
-The rule is one folder per demo under `Demos/`. A view used by more than one
-demo goes in `Shared/`. The Xcode project uses file-system synchronized
-folders (Xcode 16), so you can add, move or rename a file on disk without
-editing `project.pbxproj`.
+One folder per demo under `Demos/`. A view that several demos use goes in
+`Shared/`. Coffee Art Background has no folder, because its screen is the
+shared view itself.
 
-The table gives each demo's root view and its file. Coffee Art Background has
-no folder: its root is the shared view.
-
-| Demo (gallery title) | Root view | File |
-|---|---|---|
-| Coffee Shop | `CoffeeShopView` | `Demos/CoffeeShop/CoffeeShopView.swift` |
-| Floating Beans | `CoffeeArtBackgroundView` + `FloatingBeansView` | `Demos/FloatingBeans/FloatingBeansView.swift` |
-| Coffee Art Background | `CoffeeArtBackgroundView` | `Shared/CoffeeArtBackgroundView.swift` |
-| Rising Steam | `RisingSteamView` | `Demos/RisingSteam/RisingSteamView.swift` |
-| Reveal Cup | `RevealCupView` | `Demos/RevealCup/RevealCupView.swift` |
-| Doughnut Card | `DoughnutView` | `Demos/DoughnutCard/DoughnutView.swift` |
+The Xcode project uses synchronized folders, so a file added, moved or renamed
+on disk needs no change to `project.pbxproj`.
 
 ## Navigation and the demo registry
 
-`AnimationDemo` (`Gallery/AnimationDemo.swift`) is the single source of truth
-for what the gallery shows:
-
-| Member | Role |
-|---|---|
-| `rawValue` | Title, used on the card and as the pushed screen's navigation title |
-| `id` | `Identifiable` conformance, equal to `rawValue` |
-| `subtitle` | One-line description on the card |
-| `symbol` | SF Symbol name for the card icon |
-| `destination` | `@MainActor @ViewBuilder` property that builds the demo view |
-
-`AnimationGalleryView` loops over `AnimationDemo.allCases`, so the list needs
-no editing. Adding a demo takes four steps:
+`AnimationDemo` (`Gallery/AnimationDemo.swift`) decides what the gallery shows.
+The gallery loops over its cases, so the list needs no editing. To add a demo:
 
 1. Create `Demos/<DemoName>/<YourView>.swift`.
-2. Add a `case` to `AnimationDemo`, with a `subtitle` and a `symbol`.
+2. Add a `case` to `AnimationDemo`, with a `subtitle` and a `symbol` (the name
+   of an SF Symbol). The case's text is the title.
 3. Return your view from `destination`.
 4. Update the count in `AnimationDemoTests` and the titles in `GalleryUITests`.
 
-The compiler enforces steps 2 and 3: every `switch` in the enum is
-exhaustive, so a new case does not build until it has a subtitle, a symbol
-and a destination.
+The compiler refuses a case with no subtitle, no symbol or no destination.
 
-## Composition
+## How each animation works
 
-```mermaid
-flowchart LR
-    subgraph CoffeeShop["Coffee Shop"]
-        CoffeeShopView --> BG1[CoffeeArtBackgroundView]
-        CoffeeShopView --> CoffeeChoiceView
-        CoffeeChoiceView -- "×2" --> CoffeeBeanOption
-        CoffeeBeanOption --> LShape
-    end
-    subgraph FloatingBeans["Floating Beans"]
-        ZS["ZStack (in AnimationDemo)"] --> BG2[CoffeeArtBackgroundView]
-        ZS --> FloatingBeansView
-    end
-    subgraph DoughnutCard["Doughnut Card"]
-        DoughnutView -- "180 pt + 50 pt" --> AnimatedDoughnut
-        AnimatedDoughnut --> DoughnutShape
-    end
-    CoffeeArt["Coffee Art Background"] --> BG3[CoffeeArtBackgroundView]
-    RisingSteam["Rising Steam"] --> RisingSteamView
-    RevealCup["Reveal Cup"] --> RevealCupView
-```
-
-Three of the six demos use `CoffeeArtBackgroundView`. Each push creates a new
-instance, which builds its own random circles.
-
-## State and animation patterns
-
-Five views hold `@State`, listed below; each property is `private`.
-The app has no view model, no environment object and no `@Binding`.
-
-| View | State | Animation technique |
+| View | What moves | How |
 |---|---|---|
-| `CoffeeArtBackgroundView` | `circles` (30, built once), `animate`, gradient start/end points | `animate` and the gradient points are flipped in `onAppear`. Each circle has its own `.animation(.easeInOut(duration:).repeatForever(autoreverses: true).delay(_:), value: animate)`, so the circles pulse out of phase. `scaleEffect` comes before `position`, so each circle pulses around its own center and stays in place. The gradient drifts with `.linear(duration: 30).repeatForever(autoreverses: true)`. |
-| `FloatingBeansView` | `beans` (50, rebuilt after each tap), `respawn` (the pending respawn `Task`) | The beans do not move until a tap. A tap changes every bean's position and opacity. Each bean's own `.animation(.easeInOut(duration: bean.speed), value:)` animates the change over 0.5 to 2.0 s. A `Task` sleeps for the slowest bean's duration, then replaces the array with a new batch. A tap while that task is pending is ignored, and `onDisappear` cancels it. |
-| `RisingSteamView` | `wisps` (7, built once), `animate` | `animate` is set in `onAppear`. Each wisp uses `.easeOut(duration:).repeatForever(autoreverses: false)` with a delay of `index × 0.35 s`, so the wisps rise one after another and restart from the cup. |
-| `RevealCupView` | `showCoffee` | `withAnimation` around `showCoffee.toggle()` inserts or removes the cup, which uses `.transition(.scale)`. With Reduce Motion the cup uses `.opacity` instead. Its place is always kept, so the button never moves and the frame that keyboard users see stays on it. |
-| `AnimatedDoughnut` | `sprinkles` (14, built once), `spin`, `bob` | Two `withAnimation` calls in `onAppear`: a 14 s linear spin and a 2.2 s ease-in-out bob that reverses. `DoughnutShape` adds two concentric ellipses, and `AnimatedDoughnut` fills it with `FillStyle(eoFill: true)` to cut the hole. |
-| `CoffeeShopView`, `CoffeeChoiceView`, `CoffeeBeanOption`, `LShape`, `DoughnutView` | none | Static layout. In Coffee Shop the motion comes from the background behind the cards. Each card's backdrop is an `LShape` filled with `.ultraThinMaterial` at 30 % opacity. |
+| `CoffeeArtBackgroundView` | 30 blurred circles pulse and the gradient drifts | Each circle has its own `.animation(_:value:)` with a random duration and delay, so they pulse out of step. The gradient takes 30 s each way. |
+| `FloatingBeansView` | A tap pushes 50 beans away and fades them out | Each bean takes 0.5 to 2 s. A `Task` waits for the slowest one, then shows a new `BeanBatch`. A tap during that wait is ignored, and leaving the demo cancels it. |
+| `RisingSteamView` | 7 wisps rise and fade | Each wisp starts 0.35 s after the one before it, and restarts from the cup. |
+| `RevealCupView` | The cup grows and shrinks | `withAnimation` and a `.scale` transition. The cup's place is always kept, so the button never moves. If it moved, the keyboard's focus frame would stay at the old place. |
+| `AnimatedDoughnut` | The doughnut spins and bobs | Two `withAnimation` calls: a 14 s spin and a 2.2 s bob. An even-odd fill cuts the hole. |
 
-Two animation styles are used, each for a reason:
-
-- **Implicit animations** (`.animation(_:value:)` on each element) where every
-  element needs its own duration or delay: background circles, beans, steam.
-- **Explicit animations** (`withAnimation`) where one state change drives the
-  whole view the same way: Reveal Cup, the doughnut.
-
-Every animated view reads `accessibilityReduceMotion` (see
-[Reduce Motion](#reduce-motion)).
-
-## Design decisions
-
-- **Enum registry instead of a hand-written list.** One file controls titles,
-  icons and destinations, and the compiler catches a missing branch.
-- **Positions as fractions (0...1) of the container.** The beans and the
-  background circles store `x` and `y` as fractions and resolve them through
-  `GeometryReader`, so their positions follow the container size and nothing
-  reads `UIScreen.main`. This covers positions only: the bean size (60 pt),
-  the steam offsets (-55 and -190 pt) and the doughnut sizes (180 and 50 pt)
-  are fixed. Rotation and multi-window have not been tested.
-- **Random values built outside `body`.** The four random layouts (circles,
-  beans, wisps, sprinkles) are each built by a `static func make…()` into a
-  `@State` array. Three of them are `private`; `makeBeans()` is not, so the
-  unit tests can call it. Calling `.random` inside `body` would re-roll the
-  layout on every re-render and make the scene jump. The circles, wisps and
-  sprinkles are built once per view instance; the beans are rebuilt after
-  each tap.
-- **Self-contained demos.** Each demo's root view has an Xcode preview
-  (`#Preview`).
-  `CoffeeArtBackgroundView` is the one view that two or more demos use.
-- **No third-party package.** The code uses Apple frameworks only: SwiftUI,
-  UIKit's system colors (`UIColor`) and Swift concurrency (one `Task`), so a
-  clone builds as is.
+`.scaleEffect` and `.rotationEffect` come before `.position`. In the other
+order, a circle or a bean would turn around the center of the screen instead of
+its own.
 
 ## Reduce Motion
 
-Each animated view reads `@Environment(\.accessibilityReduceMotion)`. When
-the setting is on:
-
-| View | Behavior |
+| View | With the setting on |
 |---|---|
-| `CoffeeArtBackgroundView` | `onAppear` changes nothing, so the gradient and the circles stay still. This also covers Coffee Shop and the Floating Beans backdrop. |
-| `FloatingBeansView` | A tap fades the beans out without moving them, then the new batch appears. |
-| `RisingSteamView` | `animate` stays `false`, so the wisps stay still above the cup. |
-| `RevealCupView` | The cup fades instead of scaling. |
-| `AnimatedDoughnut` | `onAppear` changes nothing, so the doughnut neither spins nor bobs. |
+| `CoffeeArtBackgroundView`, `RisingSteamView`, `AnimatedDoughnut` | Stay still. |
+| `FloatingBeansView` | The beans fade without moving. |
+| `RevealCupView` | The cup fades without changing size. |
 
-Checked on the simulator: with the setting on, two screenshots a few seconds
-apart are identical for the background, the steam and the doughnut, and a
-recording of Reveal Cup was read frame by frame. What a tap does in Floating
-Beans is read from the code.
+A repeating animation goes on even when its value is reset. The three looping
+views therefore also give their content a new identity, `.id(reduceMotion)`, so
+turning the setting on stops them at once.
 
 ## Known limitations
 
-These are known behaviors of the current code, not changes planned in this
-document:
-
-- **Coffee Shop: the cards lead nowhere.** The arrow on each card is a
-  decorative image, hidden from VoiceOver, which reads each card as one
-  element (`CoffeeBeanOption.swift`).
-- **The three looping views read Reduce Motion once, when they appear.**
-  Turning the setting on or off while the background, the steam or the
-  doughnut is on screen has no effect until the demo is reopened. Reveal Cup
-  and the beans of Floating Beans read it at each tap. This is read from the
-  code and has not been observed.
-- **The README GIFs are recorded by hand.** They are simulator recordings, so
-  they must be recorded again when a demo changes. See
-  [`previews/tools/README.md`](previews/tools/README.md).
+- **Coffee Shop: the cards lead nowhere.** Their arrow is a picture, hidden from
+  VoiceOver.
+- **Fixed sizes.** Positions follow the size of the screen, but the beans, the
+  steam and the doughnut keep the same size on every screen.
+- **iPad windows.** The app has not been tested with several windows side by
+  side.
+- **The README previews are recorded by hand.** Record them again when a demo
+  changes: see [`previews/tools/README.md`](previews/tools/README.md).
 
 ## Testing
 
-| Target | Test | Checks |
-|---|---|---|
-| Unit (Swift Testing) | `AnimationDemoTests` | The enum lists six demos with unique titles. Each case has a non-empty subtitle and a symbol that exists as an SF Symbol. |
-| Unit (Swift Testing) | `FloatingBeansTests` | A batch has 50 beans with positions inside `0...1`, speeds inside `0.5...2.0` and full opacity. No bean sits in a corner, which is the regression test for the integer-position bug. |
-| UI (XCTest) | `GalleryUITests` | Each gallery card opens a screen titled after its demo, and Back returns to the gallery. Floating Beans shows a "Scatter the beans" button, and the demo stays on screen after it is activated. Each Coffee Shop card is one accessibility element. In Reveal Cup, the button's title changes from "Show Coffee" to "Hide Coffee" and back. |
+| Tests | What they check |
+|---|---|
+| `AnimationDemoTests` | The demos have unique titles, a subtitle and an icon that exists. |
+| `FloatingBeansTests` | A batch is spread over the screen. A tap fades and moves every bean, or only fades them with Reduce Motion. A second tap is ignored. A new batch can be scattered again. |
+| `GalleryUITests` | Each card opens its demo and Back returns. The button of Reveal Cup shows and hides the cup. VoiceOver finds one button in Floating Beans and one element per Coffee Shop card. |
 
-Not covered: the animations, what a scatter does to the beans and
-their respawn (`scatter()`), Reduce Motion, and the three other `make…()`
-factories, which are `private`.
-
-The README's [Tests](../README.md#tests) section says how to run the tests and
-what CI runs.
+**Not covered:** the movement itself, and the wait before a new batch of beans.
+Both were checked on the simulator.
