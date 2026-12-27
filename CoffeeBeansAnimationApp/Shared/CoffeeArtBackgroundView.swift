@@ -53,8 +53,9 @@ struct CoffeeArtBackgroundView: View {
 
     @State private var circles: [FloatingCircle] = makeCircles(large: true) + makeCircles(large: false)
     @State private var animate = false
-    @State private var gradientStartPoint = UnitPoint.topLeading
-    @State private var gradientEndPoint = UnitPoint.bottomTrailing
+
+    /// With Reduce Motion the backdrop stays still.
+    private var isMoving: Bool { animate && !reduceMotion }
 
     var body: some View {
         GeometryReader { geo in
@@ -62,25 +63,25 @@ struct CoffeeArtBackgroundView: View {
                 // Background gradient with a slow, looping drift
                 LinearGradient(
                     gradient: Gradient(colors: Self.colors),
-                    startPoint: gradientStartPoint,
-                    endPoint: gradientEndPoint
+                    startPoint: isMoving ? .bottomLeading : .topLeading,
+                    endPoint: isMoving ? .topTrailing : .bottomTrailing
                 )
                 .ignoresSafeArea()
                 .animation(
                     .linear(duration: 30.0).repeatForever(autoreverses: true),
-                    value: gradientStartPoint
+                    value: isMoving
                 )
 
                 // Blurred coffee-toned circles that gently pulse forever.
-                // The animation is driven by `animate`, which is toggled in
-                // `onAppear`, so the scale change is actually animatable.
+                // `animate` changes once the view is on screen, so the scale
+                // change is actually animatable.
                 ForEach(circles) { circle in
                     Circle()
                         .fill(circle.color)
                         .frame(width: circle.size, height: circle.size)
                         // Scale before positioning, so the circle pulses
                         // around its own center and stays in place.
-                        .scaleEffect(animate ? circle.targetScale : 1.0, anchor: .center)
+                        .scaleEffect(isMoving ? circle.targetScale : 1.0, anchor: .center)
                         .position(
                             x: circle.xFraction * geo.size.width,
                             y: circle.yFraction * geo.size.height
@@ -91,22 +92,19 @@ struct CoffeeArtBackgroundView: View {
                             .easeInOut(duration: circle.duration)
                                 .repeatForever(autoreverses: true)
                                 .delay(circle.delay),
-                            value: animate
+                            value: isMoving
                         )
                 }
             }
+            // A new identity discards the running animations, so the backdrop
+            // also stops when Reduce Motion is turned on while it is on screen.
+            .id(reduceMotion)
         }
         .ignoresSafeArea()
         // The backdrop is dark brown in light and dark mode, so the title of
         // the screen that shows it must stay light in both.
         .toolbarColorScheme(.dark, for: .navigationBar)
-        .onAppear {
-            // With Reduce Motion the backdrop stays still.
-            guard !reduceMotion else { return }
-            gradientStartPoint = .bottomLeading
-            gradientEndPoint = .topTrailing
-            animate = true
-        }
+        .onChange(of: reduceMotion, initial: true) { animate = !reduceMotion }
     }
 }
 

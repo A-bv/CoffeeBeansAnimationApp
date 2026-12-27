@@ -38,6 +38,9 @@ struct RisingSteamView: View {
     @State private var wisps = RisingSteamView.makeWisps()
     @State private var animate = false
 
+    /// With Reduce Motion the wisps stay still above the cup.
+    private var isRising: Bool { animate && !reduceMotion }
+
     var body: some View {
         ZStack {
             LinearGradient(
@@ -56,16 +59,16 @@ struct RisingSteamView: View {
                         .fill(.white)
                         .frame(width: wisp.size * 0.5, height: wisp.size)
                         .blur(radius: 7)
-                        .opacity(animate ? 0 : 0.5)
+                        .opacity(isRising ? 0 : 0.5)
                         .offset(
-                            x: wisp.xOffset + (animate ? wisp.sway : -wisp.sway),
-                            y: animate ? -190 : -55
+                            x: wisp.xOffset + (isRising ? wisp.sway : -wisp.sway),
+                            y: isRising ? -190 : -55
                         )
                         .animation(
                             .easeOut(duration: wisp.duration)
                                 .repeatForever(autoreverses: false)
                                 .delay(wisp.delay),
-                            value: animate
+                            value: isRising
                         )
                 }
 
@@ -76,12 +79,14 @@ struct RisingSteamView: View {
                     .foregroundStyle(.brown)
                     .accessibilityLabel("Cup of coffee")
             }
+            // A new identity discards the running animations, so the steam also
+            // stops when Reduce Motion is turned on while it is on screen.
+            .id(reduceMotion)
         }
         // The background is dark brown in light and dark mode, so the title
         // must stay light in both.
         .toolbarColorScheme(.dark, for: .navigationBar)
-        // With Reduce Motion the wisps stay still above the cup.
-        .onAppear { animate = !reduceMotion }
+        .onChange(of: reduceMotion, initial: true) { animate = !reduceMotion }
     }
 }
 

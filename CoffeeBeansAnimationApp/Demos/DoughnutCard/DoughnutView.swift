@@ -92,12 +92,17 @@ struct AnimatedDoughnut: View {
                 }
             }
             .frame(width: side, height: side)
-            .rotationEffect(.degrees(spin ? 360 : 0))
-            .offset(y: bob ? -8 : 8)
+            .rotationEffect(.degrees(spin && !reduceMotion ? 360 : 0))
+            .offset(y: bob && !reduceMotion ? -8 : 8)
+            // A new identity discards the running animations, so the doughnut
+            // also stops when Reduce Motion is turned on while it is on screen.
+            .id(reduceMotion)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .onAppear {
+        .onChange(of: reduceMotion, initial: true) {
             // With Reduce Motion the doughnut stays still.
+            spin = false
+            bob = false
             guard !reduceMotion else { return }
             withAnimation(.linear(duration: 14).repeatForever(autoreverses: false)) {
                 spin = true
