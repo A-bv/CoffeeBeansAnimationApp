@@ -95,10 +95,10 @@ Replace `iPhone 17` with any iPhone simulator listed by `xcrun simctl list devic
 
 ## Accessibility
 
-**Grade: 2/3.** Every WCAG 2.1 AA criterion reviewed on December 27, 2026, three still open.
+**Grade: 2/3.** Every WCAG 2.1 AA criterion reviewed on December 27, 2026, one still open.
 
 - **Works:** larger text, landscape, Reduce Motion, and using every demo with a keyboard.
-- **To fix:** the gallery's small gray text is too pale in light mode, and VoiceOver does not treat two titles as headings. With a keyboard, two demos don't show clearly which button is selected.
+- **To fix:** with a keyboard, two demos don't show clearly which button is selected.
 - **Not checked:** listening with VoiceOver on a phone.
 
 ## Author
