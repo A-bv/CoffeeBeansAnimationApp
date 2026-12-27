@@ -37,6 +37,11 @@ struct AnimationGalleryView: View {
 private struct GalleryCard: View {
     let demo: AnimationDemo
 
+    @Environment(\.colorScheme) private var colorScheme
+
+    // The system's secondary gray is too pale on the white card.
+    private var subtitleColor: Color { colorScheme == .dark ? .secondary : Color(white: 0.45) }
+
     var body: some View {
         HStack(spacing: 16) {
             Image(systemName: demo.symbol)
@@ -52,7 +57,7 @@ private struct GalleryCard: View {
                     .foregroundStyle(.primary)
                 Text(demo.subtitle)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(subtitleColor)
             }
 
             Spacer()
