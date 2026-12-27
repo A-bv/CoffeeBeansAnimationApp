@@ -197,9 +197,10 @@ the setting is on:
 | `RevealCupView` | The cup fades instead of scaling, and the button changes place at once instead of sliding. |
 | `AnimatedDoughnut` | `onAppear` changes nothing, so the doughnut neither spins nor bobs. |
 
-Checked on the simulator for Rising Steam (two screenshots 2 s apart are
-identical) and Reveal Cup (a recording read frame by frame). The other three
-are read from the code.
+Checked on the simulator: with the setting on, two screenshots a few seconds
+apart are identical for the background, the steam and the doughnut, and a
+recording of Reveal Cup was read frame by frame. What a tap does in Floating
+Beans is read from the code.
 
 ## Known limitations
 
