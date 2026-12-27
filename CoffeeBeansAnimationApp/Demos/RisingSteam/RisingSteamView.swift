@@ -76,6 +76,9 @@ struct RisingSteamView: View {
                     .foregroundStyle(.brown)
             }
         }
+        // The background is dark brown in light and dark mode, so the title
+        // must stay light in both.
+        .toolbarColorScheme(.dark, for: .navigationBar)
         // With Reduce Motion the wisps stay still above the cup.
         .onAppear { animate = !reduceMotion }
     }
