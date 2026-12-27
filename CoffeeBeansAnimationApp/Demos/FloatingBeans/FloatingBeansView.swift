@@ -55,13 +55,16 @@ struct FloatingBeansView: View {
                 }
             }
             .onTapGesture { scatter() }
-            // VoiceOver gets one button instead of 50 unlabeled images.
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Scatter the beans")
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction { scatter() }
         }
         .ignoresSafeArea()
+        // VoiceOver gets one button instead of 50 unlabeled images.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Scatter the beans")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { scatter() }
+        // Beans near the edges stretch the button past the screen, which hides
+        // the frame that keyboard users see around it.
+        .contentShape(.accessibility, Rectangle().inset(by: 4))
         .onDisappear {
             respawn?.cancel()
             respawn = nil
