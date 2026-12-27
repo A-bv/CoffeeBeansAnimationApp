@@ -38,10 +38,10 @@ Requirements: a Mac with Xcode, and Python 3 with Pillow (`pip install pillow`).
 | GIF | Shows | Length |
 |---|---|---|
 | `coffee-shop.gif` | Coffee Shop | 3 s |
-| `floating-beans.gif` | Floating Beans: still, tap, scatter, new batch | 4.4 s |
+| `floating-beans.gif` | Floating Beans: still, tap, scatter, new batch | 4.6 s |
 | `coffee-art.gif` | Coffee Art Background | 4 s |
 | `rising-steam.gif` | Rising Steam | 6 s |
-| `reveal-cup.gif` | Reveal Cup: show, then hide (the pause between the two is cut) | 4.4 s |
+| `reveal-cup.gif` | Reveal Cup: show, then hide | 4.1 s |
 | `doughnut-card.gif` | Doughnut Card, one full spin | 14 s |
 
 ## Limitations
@@ -51,5 +51,6 @@ Requirements: a Mac with Xcode, and Python 3 with Pillow (`pip install pillow`).
 - **Reduced quality.** 12 frames per second and 128 colors, so gradients show
   bands that the app does not have. The three GIFs with the animated
   background (`coffee-shop`, `floating-beans`, `coffee-art`) use 10 frames per
-  second, 240 px and 64 colors (`FPS=10 WIDTH=240 COLORS=64`) to stay under
-  1 MB each.
+  second and 240 px (`FPS=10 WIDTH=240`) to stay under 1 MB each. The first two
+  use 64 colors (`COLORS=64`). `coffee-art` and `doughnut-card` use 256, to keep
+  the title white and the sprinkles colorful.
