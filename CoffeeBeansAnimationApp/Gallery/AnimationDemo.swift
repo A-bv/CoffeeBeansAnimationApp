@@ -7,9 +7,9 @@
 
 import SwiftUI
 
-/// Each case is one entry in the animation portfolio. Adding a new showcase is
-/// a single case here plus a branch in `destination` — the gallery picks it up
-/// automatically via `CaseIterable`.
+/// Each case is one demo of the gallery. To add a demo, add a case here with a
+/// `subtitle`, a `symbol` and a `destination`: the gallery then lists it by
+/// itself, via `CaseIterable`.
 enum AnimationDemo: String, CaseIterable, Identifiable {
     case coffeeShop = "Coffee Shop"
     case floatingBeans = "Floating Beans"
