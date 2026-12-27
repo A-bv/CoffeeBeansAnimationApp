@@ -11,24 +11,8 @@ import SwiftUI
 /// Tapping scatters them with a fade, then a fresh batch spawns in.
 struct FloatingBeansView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var beans: [CoffeeBean] = FloatingBeansView.makeBeans()
+    @State private var batch = BeanBatch()
     @State private var respawn: Task<Void, Never>?
-
-    /// Internal, not private, so the unit tests can check the batch.
-    static func makeBeans() -> [CoffeeBean] {
-        (0..<50).map { _ in
-            CoffeeBean(
-                // Positions are stored as fractions (0...1) of the container so
-                // the layout is resolution-independent and works on any device.
-                // `CGFloat.random` is spelled out: with integer literals,
-                // `.random(in: 0...1)` picks `CGPoint(x: Int, y: Int)` and
-                // only returns 0 or 1, which puts every bean in a corner.
-                position: CGPoint(x: CGFloat.random(in: 0...1), y: CGFloat.random(in: 0...1)),
-                speed: .random(in: 0.5...2.0),
-                rotation: .degrees(.random(in: 0...360))
-            )
-        }
-    }
 
     var body: some View {
         GeometryReader { geo in
@@ -36,7 +20,7 @@ struct FloatingBeansView: View {
                 Color.clear
                     .contentShape(Rectangle())
 
-                ForEach(beans) { bean in
+                ForEach(batch.beans) { bean in
                     Image("clearBean")
                         .resizable()
                         .scaledToFit()
@@ -67,38 +51,20 @@ struct FloatingBeansView: View {
         .contentShape(.accessibility, Rectangle().inset(by: 4))
         .onDisappear {
             respawn?.cancel()
-            respawn = nil
+            batch = BeanBatch()
         }
     }
 
-    /// Push every bean outward (intentionally past the edges) and fade it out,
-    /// then respawn a new batch once the slowest bean has finished. A tap
-    /// during a scatter is ignored. With Reduce Motion the beans only fade.
+    /// Scatters the beans, then shows a new batch once the slowest one has
+    /// finished.
     private func scatter() {
-        guard respawn == nil else { return }
-        for index in beans.indices {
-            if !reduceMotion {
-                beans[index].position.x += .random(in: -0.6...0.6)
-                beans[index].position.y += .random(in: -0.6...0.6)
-            }
-            beans[index].opacity = 0
-        }
-        let slowest = beans.map(\.speed).max() ?? 0
+        guard let duration = batch.scatter(reduceMotion: reduceMotion) else { return }
         respawn = Task {
-            try? await Task.sleep(for: .seconds(slowest))
+            try? await Task.sleep(for: .seconds(duration))
             guard !Task.isCancelled else { return }
-            beans = Self.makeBeans()
-            respawn = nil
+            batch = BeanBatch()
         }
     }
-}
-
-struct CoffeeBean: Identifiable {
-    let id = UUID()
-    var position: CGPoint
-    var speed: Double
-    var opacity: Double = 1.0
-    var rotation: Angle
 }
 
 #Preview {
