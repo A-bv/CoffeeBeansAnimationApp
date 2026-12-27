@@ -117,6 +117,15 @@ struct DoughnutView: View {
     private var priceColor: Color { colorScheme == .dark ? .brown : Color("Chocolat") }
 
     var body: some View {
+        // Scrolls only when the card is taller than the screen: in landscape
+        // or with a large text size.
+        ViewThatFits(in: .vertical) {
+            card
+            ScrollView { card }
+        }
+    }
+
+    private var card: some View {
         VStack(spacing: 28) {
             AnimatedDoughnut()
                 .frame(width: 180, height: 180)
