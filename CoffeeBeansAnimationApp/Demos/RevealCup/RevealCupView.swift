@@ -35,6 +35,7 @@ struct RevealCupView: View {
                     .scaledToFit()
                     .frame(width: 100, height: 100)
                     .foregroundStyle(.brown)
+                    .accessibilityLabel("Cup of coffee")
                     .padding()
                     // With Reduce Motion the cup fades instead of scaling. The
                     // fade has its own animation, as the tap has none.

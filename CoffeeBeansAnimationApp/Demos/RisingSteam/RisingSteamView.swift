@@ -74,6 +74,7 @@ struct RisingSteamView: View {
                     .scaledToFit()
                     .frame(width: 140, height: 140)
                     .foregroundStyle(.brown)
+                    .accessibilityLabel("Cup of coffee")
             }
         }
         // The background is dark brown in light and dark mode, so the title
