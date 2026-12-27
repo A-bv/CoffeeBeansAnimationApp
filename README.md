@@ -1,6 +1,6 @@
 # Coffee Animations
 
-**Open six small SwiftUI animations on a coffee theme from one gallery.**
+**An iOS app to explore small SwiftUI animations on a coffee theme.**
 
 [![CI](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ci.yml)
 [![UI tests](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/A-bv/CoffeeBeansAnimationApp/actions/workflows/ui-tests.yml)
@@ -9,31 +9,24 @@
 ![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-8E44AD)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
-The app runs on iPhone and iPad, and each demo opens full screen.
+The app opens on a gallery, and each animation plays full screen on iPhone and iPad.
+
+## Features
 
 <table>
   <tr>
-    <td align="center"><img src="docs/previews/coffee-shop.gif" width="220" alt="Coffee Shop demo: glass product cards over a pulsing coffee-toned background"><br><b>Coffee Shop</b></td>
-    <td align="center"><img src="docs/previews/floating-beans.gif" width="220" alt="Floating Beans demo: a tap scatters 50 beans, then a new batch appears"><br><b>Floating Beans</b></td>
-    <td align="center"><img src="docs/previews/coffee-art.gif" width="220" alt="Coffee Art Background demo: drifting gradient with blurred pulsing circles"><br><b>Coffee Art Background</b></td>
+    <td align="center" valign="top" width="33%"><img src="docs/previews/coffee-shop.gif" width="220" alt="Coffee Shop demo: glass product cards over a pulsing coffee-toned background"><br><b>Coffee Shop</b><br>glass cards over a pulsing background</td>
+    <td align="center" valign="top" width="33%"><img src="docs/previews/floating-beans.gif" width="220" alt="Floating Beans demo: a tap scatters 50 beans, then a new batch appears"><br><b>Floating Beans</b><br>a tap scatters the beans</td>
+    <td align="center" valign="top" width="33%"><img src="docs/previews/coffee-art.gif" width="220" alt="Coffee Art Background demo: drifting gradient with blurred pulsing circles"><br><b>Coffee Art Background</b><br>blurred circles pulse as the colors drift</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/previews/rising-steam.gif" width="220" alt="Rising Steam demo: steam wisps rising and fading above a cup"><br><b>Rising Steam</b></td>
-    <td align="center"><img src="docs/previews/reveal-cup.gif" width="220" alt="Reveal Cup demo: a button reveals and hides a cup with a scale transition"><br><b>Reveal Cup</b></td>
-    <td align="center"><img src="docs/previews/doughnut-card.gif" width="220" alt="Doughnut Card demo: a spinning, bobbing glazed doughnut above a product card"><br><b>Doughnut Card</b></td>
+    <td align="center" valign="top" width="33%"><img src="docs/previews/rising-steam.gif" width="220" alt="Rising Steam demo: steam wisps rising and fading above a cup"><br><b>Rising Steam</b><br>steam rises from a cup and fades</td>
+    <td align="center" valign="top" width="33%"><img src="docs/previews/reveal-cup.gif" width="220" alt="Reveal Cup demo: a button reveals and hides a cup with a scale transition"><br><b>Reveal Cup</b><br>a button shows and hides a cup</td>
+    <td align="center" valign="top" width="33%"><img src="docs/previews/doughnut-card.gif" width="220" alt="Doughnut Card demo: a spinning, bobbing glazed doughnut above a product card"><br><b>Doughnut Card</b><br>a glazed doughnut spins and bobs</td>
   </tr>
 </table>
 
 <sub>Previews are recordings of the iOS simulator. See <a href="docs/previews/tools/README.md"><code>docs/previews/tools</code></a> to record them again.</sub>
-
-## Features
-
-- **Coffee Shop:** glass product cards, in a custom L shape, over a pulsing gradient.
-- **Floating Beans:** a tap scatters 50 beans, then a new batch appears.
-- **Coffee Art Background:** a drifting gradient with blurred, pulsing circles.
-- **Rising Steam:** wisps of steam rise from a cup, sway and fade out.
-- **Reveal Cup:** a button shows and hides a cup, which grows or shrinks.
-- **Doughnut Card:** a glazed doughnut spins and bobs above a product card.
 
 ## Architecture
 
@@ -67,6 +60,19 @@ Design choices:
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the details, [how to add a demo](docs/ARCHITECTURE.md#navigation-and-the-demo-registry) and the known limitations.
 
+## Tests
+
+- **Unit tests (Swift Testing):** the list of animations and the beans.
+- **UI tests (XCTest):** opening each animation, the Reveal Cup button and what VoiceOver reads.
+- **Not tested:** the movement itself.
+- **CI:** GitHub Actions runs the tests when the code changes.
+
+## Accessibility
+
+**Grade: 2/3.** Every WCAG 2.1 AA criterion reviewed on December 27, 2026, with no known problem left.
+
+**To reach 3/3:** listen to the app with VoiceOver.
+
 ## Build & run
 
 Built with Xcode 26.5.
@@ -85,19 +91,6 @@ xcodebuild test -project CoffeeBeansAnimationApp.xcodeproj -scheme CoffeeBeansAn
 ```
 
 Replace `iPhone 17` with any iPhone simulator listed by `xcrun simctl list devices available`.
-
-## Tests
-
-- **Unit tests:** the list of demos and a batch of beans.
-- **UI tests:** the gallery navigation, the Reveal Cup button and the VoiceOver elements of Floating Beans and Coffee Shop.
-- **Not tested:** the animations themselves.
-- **CI:** GitHub Actions runs the unit tests and the UI tests on every push to `main` and every pull request that changes more than the docs.
-
-## Accessibility
-
-**Grade: 2/3.** Every WCAG 2.1 AA criterion reviewed on December 27, 2026, with no known problem left.
-
-**To reach 3/3:** listen to the app with VoiceOver.
 
 ## Author
 
