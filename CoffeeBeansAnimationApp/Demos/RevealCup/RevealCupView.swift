@@ -15,9 +15,7 @@ struct RevealCupView: View {
     var body: some View {
         VStack {
             Button {
-                // With Reduce Motion the button jumps to its place instead of
-                // sliding.
-                withAnimation(reduceMotion ? nil : .default) {
+                withAnimation {
                     showCoffee.toggle()
                 }
             } label: {
@@ -29,18 +27,22 @@ struct RevealCupView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 8))
             }
 
-            if showCoffee {
-                Image(systemName: "cup.and.saucer.fill")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 100, height: 100)
-                    .foregroundStyle(.brown)
-                    .accessibilityLabel("Cup of coffee")
-                    .padding()
-                    // With Reduce Motion the cup fades instead of scaling. The
-                    // fade has its own animation, as the tap has none.
-                    .transition(reduceMotion ? .opacity.animation(.default) : .scale)
+            // The cup's place is always kept, so the button never moves: the frame
+            // that keyboard users see around it would stay behind.
+            ZStack {
+                if showCoffee {
+                    Image(systemName: "cup.and.saucer.fill")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 100, height: 100)
+                        .foregroundStyle(.brown)
+                        .accessibilityLabel("Cup of coffee")
+                        .padding()
+                        // With Reduce Motion the cup fades instead of scaling.
+                        .transition(reduceMotion ? .opacity : .scale)
+                }
             }
+            .frame(height: 132)
         }
         .padding()
     }
