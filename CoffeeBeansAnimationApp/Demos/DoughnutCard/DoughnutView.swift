@@ -110,6 +110,12 @@ struct AnimatedDoughnut: View {
 }
 
 struct DoughnutView: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    // The system gray and brown are too pale on the light card.
+    private var descriptionColor: Color { colorScheme == .dark ? .gray : Color(white: 0.4) }
+    private var priceColor: Color { colorScheme == .dark ? .brown : Color("Chocolat") }
+
     var body: some View {
         VStack(spacing: 28) {
             AnimatedDoughnut()
@@ -128,11 +134,11 @@ struct DoughnutView: View {
                             .font(.headline)
                         Text("Decadent doughnut to satisfy your sweet tooth.")
                             .font(.subheadline)
-                            .foregroundStyle(.gray)
+                            .foregroundStyle(descriptionColor)
                         // Whole US dollars, the same in every region: "$5".
                         Text(5.0.formatted(.currency(code: "USD").precision(.fractionLength(0)).locale(Locale(identifier: "en_US"))))
                             .font(.title2)
-                            .foregroundStyle(.brown)
+                            .foregroundStyle(priceColor)
                     }
                 }
                 .padding()
