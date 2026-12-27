@@ -95,9 +95,9 @@ Replace `iPhone 17` with any iPhone simulator listed by `xcrun simctl list devic
 
 ## Accessibility
 
-**Grade: 2/3.** Every WCAG 2.1 AA criterion reviewed on December 27, 2026, one still open.
+**Grade: 2/3.** Every WCAG 2.1 AA criterion reviewed on December 27, 2026, with no known problem left.
 
-**To reach 3/3:** show which button is selected by the keyboard in the cup demo, then listen to the app with VoiceOver.
+**To reach 3/3:** listen to the app with VoiceOver.
 
 ## Author
 
