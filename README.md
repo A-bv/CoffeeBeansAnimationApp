@@ -97,9 +97,7 @@ Replace `iPhone 17` with any iPhone simulator listed by `xcrun simctl list devic
 
 **Grade: 2/3.** Every WCAG 2.1 AA criterion reviewed on December 27, 2026, one still open.
 
-- **Works:** larger text, landscape, Reduce Motion, and using every demo with a keyboard.
-- **To fix:** with a keyboard, two demos don't show clearly which button is selected.
-- **Not checked:** listening with VoiceOver on a phone.
+**To reach 3/3:** show which button is selected by the keyboard in the cup demo, then listen to the app with VoiceOver.
 
 ## Author
 
