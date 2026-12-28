@@ -116,6 +116,7 @@ struct AnimatedDoughnut: View {
 
 struct DoughnutView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // The system gray and brown are too pale on the light card.
     private var descriptionColor: Color { colorScheme == .dark ? .gray : Color(white: 0.4) }
@@ -134,6 +135,11 @@ struct DoughnutView: View {
         VStack(spacing: 28) {
             AnimatedDoughnut()
                 .frame(width: 180, height: 180)
+                .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.isStaticText)
+                .accessibilityLabel(reduceMotion
+                    ? "A chocolate doughnut with colored sprinkles"
+                    : "Animation: a chocolate doughnut with colored sprinkles turns slowly and floats up and down")
 
             VStack(alignment: .leading) {
                 Text("Gift of flavor")
@@ -144,6 +150,7 @@ struct DoughnutView: View {
                 HStack {
                     AnimatedDoughnut()
                         .frame(width: 50, height: 50)
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading) {
                         Text("Chocolate doughnut")
                             .font(.headline)

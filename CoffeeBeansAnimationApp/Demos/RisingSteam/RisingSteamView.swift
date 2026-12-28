@@ -77,7 +77,13 @@ struct RisingSteamView: View {
                     .scaledToFit()
                     .frame(width: 140, height: 140)
                     .foregroundStyle(.brown)
-                    .accessibilityLabel("Cup of coffee")
+                    // The wisps are plain shapes, which VoiceOver skips, so the
+                    // cup describes the whole scene.
+                    .accessibilityLabel(reduceMotion
+                        ? "White steam above a brown cup of coffee"
+                        : "Animation: white steam rises from a brown cup of coffee and fades out")
+                    .accessibilityRemoveTraits(.isImage)
+                    .accessibilityAddTraits(.isStaticText)
             }
             // A new identity discards the running animations, so the steam also
             // stops when Reduce Motion is turned on while it is on screen.

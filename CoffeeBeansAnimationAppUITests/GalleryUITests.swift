@@ -100,4 +100,26 @@ final class GalleryUITests: XCTestCase {
 
         XCTAssertTrue(show.waitForExistence(timeout: 5))
     }
+
+    /// VoiceOver describes each looping animation once, and skips the backdrop
+    /// where it is only decoration.
+    @MainActor
+    func testEachLoopingAnimationIsDescribedOnce() throws {
+        let expected = [
+            ("Coffee Art Background", "blurred circles", 1),
+            ("Rising Steam", "white steam", 1),
+            ("Doughnut Card", "chocolate doughnut with colored sprinkles", 1),
+            ("Coffee Shop", "blurred circles", 0),
+            ("Floating Beans", "blurred circles", 0),
+        ]
+        for (title, words, count) in expected {
+            let app = XCUIApplication()
+            app.launch()
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title + ".")).firstMatch.tap()
+            XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5))
+
+            let descriptions = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", words))
+            XCTAssertEqual(descriptions.count, count, "\(title): \(words)")
+        }
+    }
 }

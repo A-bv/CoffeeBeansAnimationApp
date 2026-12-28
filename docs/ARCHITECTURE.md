@@ -37,7 +37,8 @@ CoffeeBeansAnimationApp/
 │       └── DoughnutView.swift          # DoughnutShape, AnimatedDoughnut, DoughnutView
 ├── Shared/
 │   ├── CoffeeArtBackgroundView.swift   # Animated background, used by 3 demos
-│   └── EnglishNavigationTitle.swift    # VoiceOver reads the gallery title in English
+│   ├── EnglishNavigationTitle.swift    # VoiceOver reads the gallery title in English
+│   └── VoiceOver.swift                 # Announces a change to VoiceOver users
 └── Assets.xcassets                     # Pictures and the Chocolat color
 ```
 
@@ -104,7 +105,7 @@ turning the setting on stops them at once.
 |---|---|
 | `AnimationDemoTests` | The demos have unique titles, a subtitle and an icon that exists. |
 | `FloatingBeansTests` | A batch is spread over the screen. A tap fades and moves every bean, or only fades them with Reduce Motion. A second tap is ignored. A new batch can be scattered again. |
-| `GalleryUITests` | Each card opens its demo and Back returns. The button of Reveal Cup changes to "Hide Coffee", then back to "Show Coffee". VoiceOver finds one button in Floating Beans and one element per Coffee Shop card. |
+| `GalleryUITests` | Each card opens its demo and Back returns. The button of Reveal Cup changes to "Hide Coffee", then back to "Show Coffee". VoiceOver finds one button in Floating Beans, one element per Coffee Shop card, and one description per looping animation. |
 
-**Not covered:** the movement itself, and the wait before a new batch of beans.
-Both were checked on the simulator.
+**Not covered:** the movement itself and the wait before a new batch of beans,
+both checked on the simulator, and what VoiceOver announces after a tap.

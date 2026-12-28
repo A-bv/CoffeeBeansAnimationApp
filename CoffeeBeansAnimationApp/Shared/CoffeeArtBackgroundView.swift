@@ -8,6 +8,10 @@
 import SwiftUI
 
 struct CoffeeArtBackgroundView: View {
+    /// True when VoiceOver describes the view, because it is the whole demo.
+    /// Behind another demo it is only decoration, so VoiceOver skips it.
+    var isDescribed = false
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// A single blurred circle in the animated backdrop. All of its randomized
@@ -101,6 +105,17 @@ struct CoffeeArtBackgroundView: View {
             .id(reduceMotion)
         }
         .ignoresSafeArea()
+        .overlay {
+            // VoiceOver skips the shapes, so this gives it something to read.
+            if isDescribed {
+                Color.clear
+                    .accessibilityElement()
+                    .accessibilityAddTraits(.isStaticText)
+                    .accessibilityLabel(reduceMotion
+                        ? "Blurred circles over a brown, coffee-colored background"
+                        : "Animation: blurred circles slowly grow and shrink over a brown, coffee-colored background")
+            }
+        }
         // The backdrop is dark brown in light and dark mode, so the title of
         // the screen that shows it must stay light in both.
         .toolbarColorScheme(.dark, for: .navigationBar)

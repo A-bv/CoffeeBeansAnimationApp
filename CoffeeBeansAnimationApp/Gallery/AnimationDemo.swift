@@ -53,7 +53,7 @@ enum AnimationDemo: String, CaseIterable, Identifiable {
                 FloatingBeansView()
             }
         case .coffeeArt:
-            CoffeeArtBackgroundView()
+            CoffeeArtBackgroundView(isDescribed: true)
         case .risingSteam:
             RisingSteamView()
         case .revealCup:

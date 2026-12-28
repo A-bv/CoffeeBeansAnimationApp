@@ -44,6 +44,9 @@ struct FloatingBeansView: View {
         // VoiceOver gets one button instead of 50 unlabeled images.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Scatter the beans")
+        .accessibilityHint(reduceMotion
+            ? "Plays an animation: 50 coffee beans fade out, then new beans appear."
+            : "Plays an animation: 50 coffee beans fly apart and fade out, then new beans appear.")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { scatter() }
         // Beans near the edges stretch the button past the screen, which hides
@@ -59,10 +62,14 @@ struct FloatingBeansView: View {
     /// finished.
     private func scatter() {
         guard let duration = batch.scatter(reduceMotion: reduceMotion) else { return }
+        VoiceOver.announce(reduceMotion
+            ? "The coffee beans are fading out"
+            : "The coffee beans are flying apart and fading out")
         respawn = Task {
             try? await Task.sleep(for: .seconds(duration))
             guard !Task.isCancelled else { return }
             batch = BeanBatch()
+            VoiceOver.announce("New coffee beans are in place", priority: .low)
         }
     }
 }
