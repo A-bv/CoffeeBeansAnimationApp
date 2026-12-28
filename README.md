@@ -30,13 +30,11 @@ The app opens on a gallery, and each animation plays full screen on iPhone and i
 
 ## Architecture
 
-The app has a view-based architecture.
-
 <p align="center">
   <a href="docs/architecture-dark.png">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
-      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App starts the Gallery. The Gallery reads the Demo list, which creates the Demos. Demos reuse the Shared views and show the Assets.">
+      <img src="docs/architecture-light.png" width="100%" alt="View-based architecture diagram: when the app starts, the App starts the Gallery. The Gallery reads the Demo list, which creates the Demos. Demos reuse the Shared views and show the Assets.">
     </picture>
   </a>
   <br>
