@@ -28,6 +28,7 @@ struct AnimationGalleryView: View {
                 .padding()
             }
             .navigationTitle("Animations")
+            .background(EnglishNavigationTitle())
             .background(Color(UIColor.systemGroupedBackground))
         }
     }

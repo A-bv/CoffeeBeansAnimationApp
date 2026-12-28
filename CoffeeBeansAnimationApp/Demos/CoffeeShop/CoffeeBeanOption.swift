@@ -38,6 +38,8 @@ struct CoffeeBeanOption: View {
                     .foregroundStyle(Self.primaryText)
                     .font(.headline)
                     .padding(.top, 24)
+                    // In words: VoiceOver reads "$15" in the iPhone's language.
+                    .accessibilityLabel("\(Int(price)) dollars")
             }
             .padding()
             // Flexible width keeps both cards inside the screen (no clipped

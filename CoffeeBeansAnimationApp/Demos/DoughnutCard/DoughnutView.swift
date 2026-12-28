@@ -154,6 +154,8 @@ struct DoughnutView: View {
                         Text(5.0.formatted(.currency(code: "USD").precision(.fractionLength(0)).locale(Locale(identifier: "en_US"))))
                             .font(.title2)
                             .foregroundStyle(priceColor)
+                            // In words: VoiceOver reads "$5" in the iPhone's language.
+                            .accessibilityLabel("5 dollars")
                     }
                 }
                 .padding()

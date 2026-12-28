@@ -36,7 +36,8 @@ CoffeeBeansAnimationApp/
 │   └── DoughnutCard/
 │       └── DoughnutView.swift          # DoughnutShape, AnimatedDoughnut, DoughnutView
 ├── Shared/
-│   └── CoffeeArtBackgroundView.swift   # Animated background, used by 3 demos
+│   ├── CoffeeArtBackgroundView.swift   # Animated background, used by 3 demos
+│   └── EnglishNavigationTitle.swift    # VoiceOver reads the gallery title in English
 └── Assets.xcassets                     # Pictures and the Chocolat color
 ```
 
