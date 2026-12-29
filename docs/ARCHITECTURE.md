@@ -105,7 +105,7 @@ turning the setting on stops them at once.
 |---|---|
 | `AnimationDemoTests` | The demos have unique titles, a subtitle and an icon that exists. |
 | `FloatingBeansTests` | A batch is spread over the screen. A tap fades and moves every bean, or only fades them with Reduce Motion. A second tap is ignored. A new batch can be scattered again. |
-| `GalleryUITests` | Each card opens its demo and Back returns. The button of Reveal Cup changes to "Hide Coffee", then back to "Show Coffee". VoiceOver finds one button in Floating Beans, one element per Coffee Shop card, and one description per looping animation. |
+| `GalleryUITests` | Each card opens its demo and Back returns. The button of Reveal Cup changes to "Hide Coffee", then back to "Show Coffee". VoiceOver finds one button in Floating Beans, and a tap on it brings new beans. It also finds one element per Coffee Shop card, and one description per looping animation. |
 
-**Not covered:** the movement itself and the wait before a new batch of beans,
-both checked on the simulator, and what VoiceOver announces after a tap.
+**Not covered:** the movement itself, checked on the simulator, and what
+VoiceOver announces after a tap.

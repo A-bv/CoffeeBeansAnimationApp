@@ -47,10 +47,10 @@ final class GalleryUITests: XCTestCase {
         }
     }
 
-    /// Floating Beans: the demo exposes a "Scatter the beans" button, and
-    /// activating it keeps the demo on screen.
+    /// Floating Beans: the demo exposes one "Scatter the beans" button, and a tap
+    /// on it brings a new batch of beans.
     @MainActor
-    func testFloatingBeansExposesOneScatterButton() throws {
+    func testScatterButtonBringsNewBeans() throws {
         let app = XCUIApplication()
         app.launch()
 
@@ -58,9 +58,14 @@ final class GalleryUITests: XCTestCase {
 
         let scatter = app.buttons["Scatter the beans"]
         XCTAssertTrue(scatter.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label == %@", "Scatter the beans")).count, 1)
+
+        let firstBatch = scatter.identifier
+        XCTAssertFalse(firstBatch.isEmpty)
         scatter.tap()
 
-        XCTAssertTrue(scatter.exists)
+        let newBatch = expectation(for: NSPredicate(format: "identifier != %@", firstBatch), evaluatedWith: scatter)
+        wait(for: [newBatch], timeout: 10)
         XCTAssertTrue(app.navigationBars["Floating Beans"].exists)
     }
 

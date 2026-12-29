@@ -7,7 +7,8 @@ import SwiftUI
 
 /// The 50 beans on screen, and what a tap does to them. It has no view and no
 /// timer, so the unit tests can check it.
-struct BeanBatch {
+struct BeanBatch: Identifiable {
+    let id = UUID()
     private(set) var beans: [CoffeeBean] = (0..<50).map { _ in
         CoffeeBean(
             // Positions are stored as fractions (0...1) of the container so

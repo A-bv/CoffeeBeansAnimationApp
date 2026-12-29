@@ -108,7 +108,7 @@ An iPhone setting for people whom moving screens make unwell.
 ## Tests
 
 - **Unit tests (Swift Testing):** the list of animations and the beans.
-- **UI tests (XCTest):** opening each animation, the Reveal Cup button and what VoiceOver reads.
+- **UI tests (XCTest):** opening each animation, tapping the beans and the Reveal Cup button, and what VoiceOver reads.
 - **Not tested:** the movement itself.
 - **CI:** GitHub Actions runs the tests when the code changes.
 

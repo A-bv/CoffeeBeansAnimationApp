@@ -49,6 +49,8 @@ struct FloatingBeansView: View {
             : "Plays an animation: 50 coffee beans fly apart and fade out, then new beans appear.")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { scatter() }
+        // Not read aloud. It tells the UI test that a new batch is there.
+        .accessibilityIdentifier(batch.id.uuidString)
         // Beans near the edges stretch the button past the screen, which hides
         // the frame that keyboard users see around it.
         .contentShape(.accessibility, Rectangle().inset(by: 4))
