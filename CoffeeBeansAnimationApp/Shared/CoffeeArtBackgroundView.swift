@@ -56,53 +56,46 @@ struct CoffeeArtBackgroundView: View {
     }
 
     @State private var circles: [FloatingCircle] = makeCircles(large: true) + makeCircles(large: false)
-    @State private var animate = false
-
-    /// With Reduce Motion the backdrop stays still.
-    private var isMoving: Bool { animate && !reduceMotion }
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                // Background gradient with a slow, looping drift
-                LinearGradient(
-                    gradient: Gradient(colors: Self.colors),
-                    startPoint: isMoving ? .bottomLeading : .topLeading,
-                    endPoint: isMoving ? .topTrailing : .bottomTrailing
-                )
-                .ignoresSafeArea()
-                .animation(
-                    .linear(duration: 30.0).repeatForever(autoreverses: true),
-                    value: isMoving
-                )
+        LoopingAnimation { isMoving in
+            GeometryReader { geo in
+                ZStack {
+                    // Background gradient with a slow, looping drift
+                    LinearGradient(
+                        gradient: Gradient(colors: Self.colors),
+                        startPoint: isMoving ? .bottomLeading : .topLeading,
+                        endPoint: isMoving ? .topTrailing : .bottomTrailing
+                    )
+                    .ignoresSafeArea()
+                    .animation(
+                        .linear(duration: 30.0).repeatForever(autoreverses: true),
+                        value: isMoving
+                    )
 
-                // Blurred coffee-toned circles that gently pulse forever.
-                // `animate` changes once the view is on screen, so the scale
-                // change is actually animatable.
-                ForEach(circles) { circle in
-                    Circle()
-                        .fill(circle.color)
-                        .frame(width: circle.size, height: circle.size)
-                        // Scale before positioning, so the circle pulses
-                        // around its own center and stays in place.
-                        .scaleEffect(isMoving ? circle.targetScale : 1.0, anchor: .center)
-                        .position(
-                            x: circle.xFraction * geo.size.width,
-                            y: circle.yFraction * geo.size.height
-                        )
-                        .opacity(circle.opacity)
-                        .blur(radius: circle.blur)
-                        .animation(
-                            .easeInOut(duration: circle.duration)
-                                .repeatForever(autoreverses: true)
-                                .delay(circle.delay),
-                            value: isMoving
-                        )
+                    // Blurred coffee-toned circles that gently pulse forever.
+                    ForEach(circles) { circle in
+                        Circle()
+                            .fill(circle.color)
+                            .frame(width: circle.size, height: circle.size)
+                            // Scale before positioning, so the circle pulses
+                            // around its own center and stays in place.
+                            .scaleEffect(isMoving ? circle.targetScale : 1.0, anchor: .center)
+                            .position(
+                                x: circle.xFraction * geo.size.width,
+                                y: circle.yFraction * geo.size.height
+                            )
+                            .opacity(circle.opacity)
+                            .blur(radius: circle.blur)
+                            .animation(
+                                .easeInOut(duration: circle.duration)
+                                    .repeatForever(autoreverses: true)
+                                    .delay(circle.delay),
+                                value: isMoving
+                            )
+                    }
                 }
             }
-            // A new identity discards the running animations, so the backdrop
-            // also stops when Reduce Motion is turned on while it is on screen.
-            .id(reduceMotion)
         }
         .ignoresSafeArea()
         .overlay {
@@ -119,7 +112,6 @@ struct CoffeeArtBackgroundView: View {
         // The backdrop is dark brown in light and dark mode, so the title of
         // the screen that shows it must stay light in both.
         .toolbarColorScheme(.dark, for: .navigationBar)
-        .onChange(of: reduceMotion, initial: true) { animate = !reduceMotion }
     }
 }
 

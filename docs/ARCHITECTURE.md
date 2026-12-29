@@ -38,6 +38,7 @@ CoffeeBeansAnimationApp/
 ├── Shared/
 │   ├── CoffeeArtBackgroundView.swift   # Animated background, used by 3 demos
 │   ├── EnglishNavigationTitle.swift    # VoiceOver reads the gallery title in English
+│   ├── LoopingAnimation.swift          # Starts, stops and resets the animations that loop
 │   └── VoiceOver.swift                 # Announces a change to VoiceOver users
 └── Assets.xcassets                     # Pictures and the Chocolat color
 ```
@@ -70,7 +71,7 @@ The compiler refuses a case with no subtitle, no symbol or no destination.
 | `FloatingBeansView` | A tap pushes 50 beans away and fades them out | Each bean takes 0.5 to 2 s. A `Task` waits for the slowest one, then shows a new `BeanBatch`. A tap during that wait is ignored, and leaving the demo cancels it. |
 | `RisingSteamView` | 7 wisps rise and fade | Each wisp starts 0.35 s after the one before it, and restarts from the cup. |
 | `RevealCupView` | The cup grows and shrinks | `withAnimation` and a `.scale` transition. The cup's place is always kept, so the button never moves. If it moved, the keyboard's focus frame would stay at the old place. |
-| `AnimatedDoughnut` | The doughnut spins and bobs | Two `withAnimation` calls: a 14 s spin and a 2.2 s bob. An even-odd fill cuts the hole. |
+| `AnimatedDoughnut` | The doughnut spins and bobs | Two animations, a 14 s spin and a 2.2 s bob, each with its own `.animation(_:value:)`. An even-odd fill cuts the hole. |
 
 `.scaleEffect` and `.rotationEffect` come before `.position`. In the other
 order, a circle or a bean would turn around the center of the screen instead of
@@ -85,8 +86,8 @@ its own.
 | `RevealCupView` | The cup fades without changing size. |
 
 A repeating animation goes on even when its value is reset. The three looping
-views therefore also give their content a new identity, `.id(reduceMotion)`, so
-turning the setting on stops them at once.
+views therefore use `LoopingAnimation`, which also gives their content a new
+identity, `.id(reduceMotion)`, so turning the setting on stops them at once.
 
 ## Known limitations
 

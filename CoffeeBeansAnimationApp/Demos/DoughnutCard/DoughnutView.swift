@@ -53,62 +53,48 @@ struct AnimatedDoughnut: View {
         }
     }
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var sprinkles = AnimatedDoughnut.makeSprinkles()
-    @State private var spin = false
-    @State private var bob = false
 
     var body: some View {
-        GeometryReader { geo in
-            let side = min(geo.size.width, geo.size.height)
-            let radius = side / 2
+        LoopingAnimation { isMoving in
+            GeometryReader { geo in
+                let side = min(geo.size.width, geo.size.height)
+                let radius = side / 2
 
-            ZStack {
-                // Dough base
-                DoughnutShape()
-                    .fill(
-                        Color(.sRGB, red: 0.78, green: 0.55, blue: 0.35, opacity: 1.0),
-                        style: FillStyle(eoFill: true)
-                    )
+                ZStack {
+                    // Dough base
+                    DoughnutShape()
+                        .fill(
+                            Color(.sRGB, red: 0.78, green: 0.55, blue: 0.35, opacity: 1.0),
+                            style: FillStyle(eoFill: true)
+                        )
 
-                // Chocolate glaze, slightly smaller and nudged up
-                DoughnutShape()
-                    .fill(
-                        Color(.sRGB, red: 0.30, green: 0.16, blue: 0.08, opacity: 1.0),
-                        style: FillStyle(eoFill: true)
-                    )
-                    .scaleEffect(0.92)
-                    .offset(y: -side * 0.03)
-
-                // Sprinkles riding on the glaze
-                ForEach(sprinkles) { sprinkle in
-                    Capsule()
-                        .fill(sprinkle.color)
-                        .frame(width: side * 0.025, height: side * 0.07)
-                        .rotationEffect(sprinkle.tilt)
-                        .offset(y: -radius * sprinkle.distance)
-                        .rotationEffect(sprinkle.angle)
+                    // Chocolate glaze, slightly smaller and nudged up
+                    DoughnutShape()
+                        .fill(
+                            Color(.sRGB, red: 0.30, green: 0.16, blue: 0.08, opacity: 1.0),
+                            style: FillStyle(eoFill: true)
+                        )
+                        .scaleEffect(0.92)
                         .offset(y: -side * 0.03)
+
+                    // Sprinkles riding on the glaze
+                    ForEach(sprinkles) { sprinkle in
+                        Capsule()
+                            .fill(sprinkle.color)
+                            .frame(width: side * 0.025, height: side * 0.07)
+                            .rotationEffect(sprinkle.tilt)
+                            .offset(y: -radius * sprinkle.distance)
+                            .rotationEffect(sprinkle.angle)
+                            .offset(y: -side * 0.03)
+                    }
                 }
-            }
-            .frame(width: side, height: side)
-            .rotationEffect(.degrees(spin && !reduceMotion ? 360 : 0))
-            .offset(y: bob && !reduceMotion ? -8 : 8)
-            // A new identity discards the running animations, so the doughnut
-            // also stops when Reduce Motion is turned on while it is on screen.
-            .id(reduceMotion)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .onChange(of: reduceMotion, initial: true) {
-            // With Reduce Motion the doughnut stays still.
-            spin = false
-            bob = false
-            guard !reduceMotion else { return }
-            withAnimation(.linear(duration: 14).repeatForever(autoreverses: false)) {
-                spin = true
-            }
-            withAnimation(.easeInOut(duration: 2.2).repeatForever(autoreverses: true)) {
-                bob = true
+                .frame(width: side, height: side)
+                .rotationEffect(.degrees(isMoving ? 360 : 0))
+                .animation(.linear(duration: 14).repeatForever(autoreverses: false), value: isMoving)
+                .offset(y: isMoving ? -8 : 8)
+                .animation(.easeInOut(duration: 2.2).repeatForever(autoreverses: true), value: isMoving)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
     }
