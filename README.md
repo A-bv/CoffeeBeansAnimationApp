@@ -9,7 +9,7 @@
 ![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-8E44AD)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
-The app opens on a gallery, and each animation plays full screen on iPhone and iPad.
+The app opens on a gallery, and each animation plays full screen on iPhone and iPad. Each one is a small piece of code that you can read and reuse.
 
 ## Features
 
