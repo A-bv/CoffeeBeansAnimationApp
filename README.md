@@ -118,7 +118,7 @@ An iPhone setting for people whom moving screens make unwell.
 
 ## Build & run
 
-Built with Xcode 26.5.
+Requires Xcode 26 or later.
 
 ```sh
 git clone https://github.com/A-bv/CoffeeBeansAnimationApp.git
