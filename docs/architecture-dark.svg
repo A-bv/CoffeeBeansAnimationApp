@@ -76,7 +76,7 @@
   <rect class="h-c2" x="24" y="221" width="4" height="70" rx="2"/>
   <text class="nm" x="40" y="240">App</text>
   <rect class="go" x="284" y="226" width="54" height="18" rx="9"/><text class="go-t" x="311" y="238.8" text-anchor="middle" textLength="36">START</text>
-  <text class="ds" x="40" y="260">Shows the app's first screen.</text>
+  <text class="ds" x="40" y="260">Handles the app's launch.</text>
   <rect class="pill p-kb" x="40" y="269.5" width="50.5" height="16" rx="8"/><text class="k kb" x="47" y="281" textLength="36.5">FILES</text><text class="tn" x="98.5" y="281">NameApp.swift</text>
   <rect class="card" x="24" y="378" width="324" height="96" rx="10" filter="url(#sh)"/>
   <rect class="h-c3" x="24" y="381" width="4" height="90" rx="2"/>
