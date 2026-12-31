@@ -30,6 +30,8 @@ The app opens on a gallery, and each animation plays full screen on iPhone and i
 
 ## Architecture
 
+Each screen is made only of **views** (what the user sees), which keep their own values, e.g. whether the cup is shown.
+
 <p align="center">
   <a href="docs/architecture-dark.png">
     <picture>
@@ -41,15 +43,27 @@ The app opens on a gallery, and each animation plays full screen on iPhone and i
   <sub>Full size: <a href="docs/architecture-light.png">light</a> · <a href="docs/architecture-dark.png">dark</a></sub>
 </p>
 
-Each screen is made only of **views** (what the user sees), which keep their own values, e.g. whether the cup is shown.
-
 <details>
 <summary><b>Built with</b></summary>
 
-| Part | Name | Used for | From |
-| --- | --- | --- | --- |
-| Gallery, Demos | [SF Symbols](https://developer.apple.com/sf-symbols/) | the icons and the cup of coffee | Apple |
-| Gallery, Demos | [UIKit](https://developer.apple.com/documentation/uikit) | the system's background colors | Apple |
+**Library:** ready-made code or pictures the app uses. **Framework:** imported code that calls the app.
+
+<table>
+  <tr><th>From</th><th>Kind</th><th>Part</th><th>Name</th><th>Used for</th></tr>
+  <tr>
+    <th rowspan="2">Apple</th>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/tags/library-dark.svg"><img src="docs/tags/library-light.svg" alt="Library"></picture></td>
+    <td>Gallery, Demos</td>
+    <td><a href="https://developer.apple.com/sf-symbols/">SF Symbols</a></td>
+    <td>Provides the icons and the cup of coffee.</td>
+  </tr>
+  <tr>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/tags/framework-dark.svg"><img src="docs/tags/framework-light.svg" alt="Framework"></picture></td>
+    <td>Gallery, Demos</td>
+    <td><a href="https://developer.apple.com/documentation/uikit">UIKit</a></td>
+    <td>Provides the system's background colors.</td>
+  </tr>
+</table>
 
 </details>
 
